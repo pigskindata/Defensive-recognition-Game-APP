@@ -151,7 +151,7 @@ console.log('placementTap (count enforcement)');
 console.log('tap-to-erase (pure helpers)');
 {
   // Disc radius scales with frame width, never below 10px.
-  check('erase radius at 1280w', eraseDiscRadius(1280) === Math.max(10, Math.round(1280 * 0.032)), `got ${eraseDiscRadius(1280)}`);
+  check('erase radius at 1280w', eraseDiscRadius(1280) === Math.max(10, Math.round(1280 * 0.05)), `got ${eraseDiscRadius(1280)}`);
   check('erase radius floors at 10', eraseDiscRadius(100) === 10, `got ${eraseDiscRadius(100)}`);
   check('erase radius at 0 width floors at 10', eraseDiscRadius(0) === 10);
 }

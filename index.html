@@ -13,7 +13,7 @@
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
 button,input,select{font:inherit}.app{max-width:1180px;margin:0 auto;padding:18px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.brand{font-weight:900;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-weight:600;letter-spacing:0;font-size:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;background:var(--panel2);color:var(--text)}.btn.primary{background:var(--accent);color:#171717}.btn.good{background:var(--good);color:#07130b}.btn.bad{background:var(--bad);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 12px 35px rgba(0,0,0,.22)}.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 360px;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}.app{padding:10px}.topbar{align-items:flex-start;flex-direction:column}}
 h1,h2,h3,p{margin-top:0}.muted{color:var(--muted)}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:13px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#101318;color:var(--text)}
-.imageWrap{position:relative;background:#050607;border-radius:16px;overflow:hidden;min-height:280px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}.imageWrap img{display:block;max-width:100%;width:100%;height:auto;user-select:none;-webkit-user-drag:none}.placeholder{color:var(--muted);padding:48px;text-align:center}.marker{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%);display:grid;place-items:center;font-weight:900;background:rgba(0,0,0,.55);box-shadow:0 0 0 3px rgba(0,0,0,.3);pointer-events:none}.marker.correct{background:rgba(50,199,102,.85)}.marker.wrong{background:rgba(255,93,93,.9)}.marker.pick{background:rgba(242,193,78,.92);color:#111}.marker.target{background:rgba(255,140,0,.95);color:#111}.placementPanel{display:grid;gap:10px;margin-top:12px}.placementPanel .placementRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.placementCounter{font-weight:900}.eraseCanvas{width:100%;height:auto;display:block;cursor:crosshair;touch-action:manipulation}.erasedPreview{max-width:100%;border-radius:12px;margin-top:8px;display:block}
+.imageWrap{position:relative;background:#050607;border-radius:16px;overflow:hidden;min-height:280px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}.imageWrap img{display:block;max-width:100%;width:100%;height:auto;user-select:none;-webkit-user-drag:none}.placeholder{color:var(--muted);padding:48px;text-align:center}.marker{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%);display:grid;place-items:center;font-weight:900;background:rgba(0,0,0,.55);box-shadow:0 0 0 3px rgba(0,0,0,.3);pointer-events:none}.marker.correct{background:rgba(50,199,102,.85)}.marker.wrong{background:rgba(255,93,93,.9)}.marker.pick{background:rgba(242,193,78,.92);color:#111}.marker.target{background:rgba(255,140,0,.95);color:#111}.placementPanel{display:grid;gap:10px;margin-top:12px}.placementPanel .placementRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.placementCounter{font-weight:900}.eraseCanvas{width:100%;height:auto;display:block;cursor:crosshair;touch-action:none}.erasedPreview{max-width:100%;border-radius:12px;margin-top:8px;display:block}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.stat{background:var(--panel2);border-radius:12px;padding:10px;text-align:center}.stat strong{display:block;font-size:22px}.stat span{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:800}.timer{font-size:42px;font-weight:1000;line-height:1;text-align:center;margin:2px 0 12px}.timer.low{color:var(--bad)}.scoreBig{font-size:56px;font-weight:1000;margin:2px 0}.scoreboard{display:grid;gap:10px}.row{display:grid;grid-template-columns:40px 1fr 100px;gap:10px;align-items:center;background:var(--panel2);padding:12px;border-radius:12px}.rank{font-size:20px;font-weight:900}.pts{text-align:right;font-weight:900}.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;background:var(--panel2);font-size:12px;font-weight:800}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.questionList{display:grid;gap:8px;max-height:430px;overflow:auto}.qitem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel2);padding:10px;border-radius:12px}.qmeta{min-width:0}.qmeta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qmeta small{color:var(--muted)}.dangerLink{background:none;border:0;color:#ff8c8c;font-weight:800;cursor:pointer}.progress{height:8px;background:var(--panel2);border-radius:999px;overflow:hidden}.progress>div{height:100%;background:var(--accent);width:0}.resultBanner{padding:12px;border-radius:12px;text-align:center;font-weight:900;margin-bottom:10px}.resultBanner.good{background:rgba(50,199,102,.18);color:#86f4a7}.resultBanner.partial{background:rgba(242,193,78,.16);color:#ffdc7f}.resultBanner.bad{background:rgba(255,93,93,.16);color:#ff9c9c}.answerChoices{display:grid;gap:10px;margin-top:12px}.answerChoiceBtn{padding:14px 16px;border-radius:12px;border:1px solid #343c45;background:#121820;color:#fff;font-size:16px;font-weight:800;cursor:pointer;text-align:left}.answerChoiceBtn:hover:not(:disabled){border-color:var(--brand-accent)}.answerChoiceBtn:disabled{opacity:.55;cursor:default}.answerChoiceBtn.correct{background:rgba(50,199,102,.22);border-color:#32c766;color:#86f4a7}.answerChoiceBtn.wrong{background:rgba(255,93,93,.2);border-color:#ff5d5d;color:#ff9c9c}.liveAnswerChoices{position:absolute;left:50%;bottom:max(64px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:grid;gap:8px;width:min(560px,92vw)}.liveAnswerChoices .answerChoiceBtn{background:rgba(10,14,19,.88);text-align:center}.fine{font-size:12px;color:var(--muted)}
 
 .profileGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:14px 0}
@@ -896,6 +896,20 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
   .tabs .btn{flex:none!important;min-height:44px!important;padding:10px 8px!important;font-size:11px!important;white-space:normal!important;text-align:center!important;line-height:1.15!important}
   .gameLogoImage{height:24px;max-width:64px}
 }
+
+/* Erase stage: full-width row, expand, ghost markers, reveal crossfade */
+#eraseStageCard{margin-top:16px}
+#eraseStageCard .imageWrap{min-height:320px}
+.eraseGhostLayer{position:absolute;pointer-events:none;z-index:2}
+.marker.ghost{background:rgba(242,193,78,.12);border:3px dashed rgba(242,193,78,.95);color:#f2c14e}
+.marker{z-index:2}
+#eraseCanvasWrap:fullscreen{background:#050607}
+#eraseCanvasWrap:fullscreen .eraseCanvas{max-height:100vh;width:auto;max-width:100vw}
+.eraseStageCardExpanded{position:fixed!important;inset:0!important;z-index:20000!important;overflow:auto!important;border-radius:0!important;background:#0d0f12!important}
+.revealFadeImg{position:absolute;opacity:0!important;transition:opacity 1s ease;pointer-events:none;z-index:1}
+body.game-mode #gameImageWrap img.revealFadeImg{opacity:0!important}
+.revealFadeImg.fadeIn{opacity:1!important}
+body.game-mode #gameImageWrap img.revealFadeImg.fadeIn,.liveFilmWrap img.revealFadeImg.fadeIn{opacity:1!important}
 </style>
 </head>
 <body>
@@ -1100,11 +1114,6 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <div class="field"><label for="qDefenderCount">How many defenders to place</label><input id="qDefenderCount" type="number" min="1" max="11" step="1" value="7" /></div>
 <div class="field"><label for="qTolerance">How close counts — smaller is stricter (0.045 is about a step)</label><input id="qTolerance" type="number" min="0.01" max="0.15" step="0.005" value="0.045" /></div>
 <p class="muted" id="placeDefenseInstructions">Tap the frame to mark where each defender in this unit stood. Tap a marked spot again to remove it. <span id="placeDefenseCounter">0 of 7 spots marked</span>.</p>
-<div class="field"><label>Erase the unit — tap each defender to remove them</label>
-<div class="imageWrap" id="eraseCanvasWrap"><div class="placeholder">Upload a screenshot first, then tap each defender in this unit and the app paints the field back over them.</div><canvas id="eraseCanvas" class="eraseCanvas hidden"></canvas></div>
-<div class="toolbar" style="margin-top:8px"><button class="btn" id="eraseUndoBtn" type="button" disabled>Undo Last Erase</button><button class="btn" id="eraseResetBtn" type="button" disabled>Reset to Original</button></div>
-<p class="fine">Tap-to-erase paints the field back from the turf around each defender. Clean on open field; rougher where bodies overlap or sit on a yard line — for a frame that has to look perfect, send it to Pigskin and we will erase it properly.</p>
-</div>
 <div class="field"><label>Or upload an erased frame (made elsewhere)</label><input id="erasedImageInput" type="file" accept="image/*" /></div>
 </div>
 <div class="field"><label for="qHeading">Play call / heading · shown first 3 seconds</label><input id="qHeading" maxlength="160" placeholder="e.g. DICE RT · 3RD AND 6" /></div>
@@ -1146,6 +1155,13 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
           <button class="btn bad" id="clearBank">Clear All</button>
           <button class="btn bad" id="resetAllScores">Reset All Scores</button>
         </div>
+      </div>
+    </div>
+    <div class="card hidden" id="eraseStageCard">
+      <div class="field"><label>Erase the unit — tap or drag over each defender to remove them</label>
+      <div class="imageWrap" id="eraseCanvasWrap"><div class="placeholder">Upload a screenshot first, then tap each defender in this unit and the app paints the field back over them.</div><canvas id="eraseCanvas" class="eraseCanvas hidden"></canvas><div class="eraseGhostLayer" id="eraseGhostLayer"></div></div>
+      <div class="toolbar" style="margin-top:8px"><button class="btn" id="eraseUndoBtn" type="button" disabled>Undo Last Erase</button><button class="btn" id="eraseResetBtn" type="button" disabled>Reset to Original</button><button class="btn" id="eraseExpandBtn" type="button">Expand Erase View</button></div>
+      <p class="fine">Numbered gold markers show where each defender you marked will reappear. Tap-to-erase paints the field back from the turf around each defender. Clean on open field; rougher where bodies overlap or sit on a yard line — for a frame that has to look perfect, send it to Pigskin and we will erase it properly.</p>
       </div>
     </div>
   </section>
@@ -1904,7 +1920,7 @@ function scorePlacedDots(placed,truth,tolerance){
 // look perfect. This is NOT AI-grade erase and is never called that.
 // Pure helpers (unit-tested in tests/test_scoring.mjs); the canvas drawing
 // itself lives in eraseAt() below and needs a browser.
-const ERASE_RADIUS_FRAC=0.032;
+const ERASE_RADIUS_FRAC=0.05;
 const ERASE_UNDO_MAX=30;
 const ERASE_GRAIN_CHANCE=0.15;
 function eraseDiscRadius(imageWidth){return Math.max(10,Math.round((Number(imageWidth)||0)*ERASE_RADIUS_FRAC))}
@@ -1995,6 +2011,7 @@ function clearEraseCanvas(){
   const w=$('eraseCanvasWrap');
   if(w)w.querySelector('.placeholder')?.classList.remove('hidden');
   syncEraseButtons();
+  renderEraseGhosts();
 }
 function initEraseCanvas(src,baseFile){
   if(!src){clearEraseCanvas();return}
@@ -2013,17 +2030,18 @@ function initEraseCanvas(src,baseFile){
     const w=$('eraseCanvasWrap');
     if(w)w.querySelector('.placeholder')?.classList.add('hidden');
     syncEraseButtons();
+    renderEraseGhosts();
   };
   img.onerror=()=>{clearEraseCanvas()};
   img.src=src;
 }
-function eraseAt(nx,ny){
+function eraseAt(nx,ny,pushSnapshot){
   const c=eraseCanvasEl();
   if(!c||!eraseCtx||!c.width)return false;
   const W=c.width,H=c.height;
   const px=Math.max(0,Math.min(1,nx))*W,py=Math.max(0,Math.min(1,ny))*H;
   const r=eraseDiscRadius(W);
-  eraseStackPush(eraseUndoStack,c.toDataURL('image/jpeg',0.92));
+  if(pushSnapshot!==false)eraseStackPush(eraseUndoStack,c.toDataURL('image/jpeg',0.92));
   const ctx=eraseCtx;
   // Ring samples: 96 points around the disc at 1.35r, with angles.
   const samples=[];
@@ -2075,9 +2093,19 @@ function eraseAt(nx,ny){
   eraseDirty=true;
   eraseBaseFile=null;
   coachErasedFile=null;
+  if(pushSnapshot!==false){
+    coachErasedImg=c.toDataURL('image/jpeg',0.92);
+    syncEraseButtons();
+  }
+  renderEraseGhosts();
+  return true;
+}
+function commitErase(){
+  const c=eraseCanvasEl();
+  if(!c||!c.width)return;
   coachErasedImg=c.toDataURL('image/jpeg',0.92);
   syncEraseButtons();
-  return true;
+  renderEraseGhosts();
 }
 function eraseUndo(){
   const c=eraseCanvasEl();
@@ -2093,6 +2121,7 @@ function eraseUndo(){
     if(!eraseDirty&&eraseBaseSrc)coachErasedImg=eraseBaseSrc;
     else coachErasedImg=c.toDataURL('image/jpeg',0.92);
     syncEraseButtons();
+    renderEraseGhosts();
   };
   img.src=prev;
 }
@@ -2114,6 +2143,22 @@ function eraseCanvasToFile(){
       resolve(new File([b],'erased.jpg',{type:'image/jpeg'}));
     },'image/jpeg',0.92);
   });
+}
+// Numbered ghost markers on the erase stage: they show the coach exactly
+// where each marked defender will reappear. They are DOM markers over the
+// canvas, never painted into it, so they cannot end up in the saved
+// erased frame.
+function renderEraseGhosts(){
+  const layer=$('eraseGhostLayer');
+  if(!layer)return;
+  layer.querySelectorAll('.marker').forEach(m=>m.remove());
+  const c=eraseCanvasEl();
+  if(!coachImg||!c||c.classList.contains('hidden'))return;
+  layer.style.left=c.offsetLeft+'px';
+  layer.style.top=c.offsetTop+'px';
+  layer.style.width=c.offsetWidth+'px';
+  layer.style.height=c.offsetHeight+'px';
+  coachSpots.forEach((s,i)=>addMarker(layer,s,String(i+1),'ghost'));
 }
 function playableQuestion(q){return completeQuestion(q)&&q.status==='published'&&q.libraryStatus==='live'}
 function sectionMatches(q,section){return !section||section==='all'||q.category===section}
@@ -2393,6 +2438,7 @@ function placeDefenseTolerance(){
 }
 function syncPlaceDefensePanel(){
   $('placeDefensePanel').classList.remove('hidden');
+  $('eraseStageCard').classList.remove('hidden');
   const count=placeDefenseCount();
   if(coachSpots.length>count)coachSpots=coachSpots.slice(0,count);
   $('placeDefenseCounter').textContent=`${coachSpots.length} of ${count} spots marked`;
@@ -2407,6 +2453,7 @@ function renderCoachSpots(){
   w.querySelectorAll('.marker').forEach(m=>m.remove());
   if(!coachImg)return;
   coachSpots.forEach((s,i)=>addMarker(w,s,String(i+1),'target'));
+  renderEraseGhosts();
 }
 $('qCategory').onchange=()=>{$('qDefenderCount').value=placeDefaultCount($('qCategory').value);updateReadEditor()};
 function pickPrompt(q){return DEF_CATEGORY_PROMPTS[q.category]||'Select your answer'}
@@ -2457,14 +2504,63 @@ $('erasedImageInput').addEventListener('change',e=>{
   r.onload=()=>{coachErasedImg=r.result;initEraseCanvas(r.result,f)};
   r.readAsDataURL(f);
 });
-$('eraseCanvas').addEventListener('click',e=>{
-  if(!coachImg)return;
+// Erase by tap or drag: pointerdown starts a stroke (one undo snapshot
+// for the whole stroke), pointermove paints along the drag, pointerup
+// ends it and commits the erased frame. A tap without a drag is one
+// erase, exactly as before.
+function erasePointerPos(e){
   const c=eraseCanvasEl();
   const r=c.getBoundingClientRect();
-  const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-  const y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
-  eraseAt(x,y);
+  return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};
+}
+let eraseStroke=false,eraseStrokeLast=null;
+$('eraseCanvas').addEventListener('pointerdown',e=>{
+  if(!coachImg)return;
+  e.preventDefault();
+  const p=erasePointerPos(e);
+  eraseStroke=true;eraseStrokeLast=p;
+  eraseAt(p.x,p.y,true);
+  try{$('eraseCanvas').setPointerCapture(e.pointerId)}catch(err){}
 });
+$('eraseCanvas').addEventListener('pointermove',e=>{
+  if(!eraseStroke||!eraseStrokeLast)return;
+  const p=erasePointerPos(e);
+  const c=eraseCanvasEl();
+  const step=Math.max(0.005,(eraseDiscRadius(c.width)/c.width)*0.5);
+  const dx=p.x-eraseStrokeLast.x,dy=p.y-eraseStrokeLast.y;
+  const dist=Math.hypot(dx,dy);
+  const n=Math.max(1,Math.ceil(dist/step));
+  for(let i=1;i<=n;i++)eraseAt(eraseStrokeLast.x+dx*i/n,eraseStrokeLast.y+dy*i/n,false);
+  eraseStrokeLast=p;
+});
+function eraseStrokeEnd(){
+  if(!eraseStroke)return;
+  eraseStroke=false;eraseStrokeLast=null;
+  commitErase();
+}
+$('eraseCanvas').addEventListener('pointerup',eraseStrokeEnd);
+$('eraseCanvas').addEventListener('pointercancel',eraseStrokeEnd);
+// Expand the erase stage: fullscreen when the browser allows it, a
+// full-screen card as the fallback. Ghost markers re-align on any change.
+function syncEraseExpandBtn(){
+  const b=$('eraseExpandBtn');if(!b)return;
+  b.textContent=document.fullscreenElement?'Exit Fullscreen':($('eraseStageCard').classList.contains('eraseStageCardExpanded')?'Exit Expanded View':'Expand Erase View');
+}
+$('eraseExpandBtn').addEventListener('click',()=>{
+  const wrap=$('eraseCanvasWrap'),card=$('eraseStageCard');
+  if(document.fullscreenElement){document.exitFullscreen();return}
+  if(card.classList.contains('eraseStageCardExpanded')){card.classList.remove('eraseStageCardExpanded');syncEraseExpandBtn();renderEraseGhosts();return}
+  if(wrap.requestFullscreen){
+    const req=wrap.requestFullscreen();
+    if(req&&req.catch)req.catch(()=>{card.classList.add('eraseStageCardExpanded');syncEraseExpandBtn();renderEraseGhosts()});
+  }else{
+    card.classList.add('eraseStageCardExpanded');
+  }
+  syncEraseExpandBtn();
+});
+document.addEventListener('fullscreenchange',()=>{syncEraseExpandBtn();renderEraseGhosts()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('eraseStageCard').classList.contains('eraseStageCardExpanded')){$('eraseStageCard').classList.remove('eraseStageCardExpanded');syncEraseExpandBtn();renderEraseGhosts()}});
+window.addEventListener('resize',()=>renderEraseGhosts());
 $('eraseUndoBtn').addEventListener('click',()=>eraseUndo());
 $('eraseResetBtn').addEventListener('click',()=>eraseReset());
 $('qDefenderCount').addEventListener('change',()=>syncPlaceDefensePanel());
@@ -3312,12 +3408,34 @@ function revealFrameSrc(q,showErased){
   const erased=q.erasedImage||q.image;
   return showErased?erased:original;
 }
+// The reveal crossfades the original frame in over the erased frame
+// (~1s) instead of swapping instantly, so each defender is seen fading
+// back in at the spot where he stood — next to the player's dot. The
+// scored markers stay on top through the fade.
 function renderRevealFrame(w,q,score,showErased){
   if(!w||!q||!score)return;
   const src=revealFrameSrc(q,showErased);
-  let img=w.querySelector('img');
-  if(!img){img=document.createElement('img');img.draggable=false;img.alt='';w.appendChild(img)}
-  img.src=src;
+  let img=w.querySelector('img.revealBaseImg');
+  if(!img){img=w.querySelector('img');if(img)img.classList.add('revealBaseImg')}
+  if(!img){img=document.createElement('img');img.draggable=false;img.alt='';img.className='revealBaseImg';w.appendChild(img)}
+  w._revealToken=(w._revealToken||0)+1;
+  const token=w._revealToken;
+  w.querySelectorAll('.revealFadeImg').forEach(f=>f.remove());
+  const current=img.getAttribute('src');
+  if(current&&current!==src&&!showErased){
+    const fade=document.createElement('img');
+    fade.draggable=false;fade.alt='';fade.className='revealFadeImg';fade.src=src;
+    fade.style.left=img.offsetLeft+'px';fade.style.top=img.offsetTop+'px';
+    fade.style.width=img.offsetWidth+'px';fade.style.height=img.offsetHeight+'px';
+    w.appendChild(fade);
+    const finish=()=>{if(token!==w._revealToken||!fade.isConnected)return;img.src=src;fade.remove()};
+    fade.addEventListener('transitionend',finish,{once:true});
+    setTimeout(finish,1400);
+    const startFade=()=>{requestAnimationFrame(()=>{requestAnimationFrame(()=>{if(token===w._revealToken)fade.classList.add('fadeIn')})})};
+    if(fade.complete)startFade();else fade.onload=startFade;
+  }else{
+    img.src=src;
+  }
   renderPlacementResults(w,q,score);
 }
 // One tap on the film: tap a placed dot to select it, tap it again to
@@ -3428,6 +3546,12 @@ function renderScoreRevealFrame(){
   const wrap=$('scoreFrameWrap');
   if(!game.lastQuestion||!game.lastScore){wrap.classList.add('hidden');$('scoreFrameToggleWrap').classList.add('hidden');$('scoreFrameNote').classList.add('hidden');return}
   wrap.classList.remove('hidden');$('scoreFrameToggleWrap').classList.remove('hidden');$('scoreFrameNote').classList.remove('hidden');
+  // Seed the erased frame first so the score reveal crossfades the
+  // defenders back in instead of showing the original instantly.
+  if(!wrap.querySelector('img.revealBaseImg')&&!game.resultsShowErased){
+    const seed=document.createElement('img');seed.draggable=false;seed.alt='';seed.className='revealBaseImg';
+    seed.src=revealFrameSrc(game.lastQuestion,true);wrap.appendChild(seed);
+  }
   renderRevealFrame(wrap,game.lastQuestion,game.lastScore,game.resultsShowErased);
   $('scoreFrameToggle').textContent=game.resultsShowErased?'Show original — defenders back':'Show erased frame';
   $('scoreFrameNote').textContent=game.resultsShowErased?'This is the frame you placed on — defenders erased.':'Defenders are back — your dots against the real bodies.';
