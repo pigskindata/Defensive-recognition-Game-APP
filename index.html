@@ -906,8 +906,9 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 #eraseCanvasWrap:fullscreen{background:#050607}
 #eraseCanvasWrap:fullscreen .eraseCanvas{max-height:100vh;width:auto;max-width:100vw}
 .eraseStageCardExpanded{position:fixed!important;inset:0!important;z-index:20000!important;overflow:auto!important;border-radius:0!important;background:#0d0f12!important}
-.revealFadeImg{position:absolute;opacity:0!important;transition:opacity 1s ease;pointer-events:none;z-index:1}
+.revealFadeImg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:0!important;transition:opacity 1s ease;pointer-events:none;z-index:1}
 body.game-mode #gameImageWrap img.revealFadeImg{opacity:0!important}
+.liveFilmWrap img.revealFadeImg{opacity:0!important}
 .revealFadeImg.fadeIn{opacity:1!important}
 body.game-mode #gameImageWrap img.revealFadeImg.fadeIn,.liveFilmWrap img.revealFadeImg.fadeIn{opacity:1!important}
 </style>
@@ -3335,6 +3336,12 @@ function loadSnap(){
 
   const w=$('gameImageWrap');w.innerHTML='';
   const img=document.createElement('img');img.src=q.erasedImage||q.image;img.draggable=false;img.alt='';w.appendChild(img);
+  // Preload the original frame now, so the reveal fade at submit starts
+  // instantly instead of waiting on a first-time download from storage
+  // (a slow first fetch + the fixed score-screen delay used to cut the
+  // fade off before the player ever saw it).
+  const _revealSrc=revealFrameSrc(q,false);
+  if(_revealSrc&&_revealSrc!==img.src){const _pre=new Image();_pre.src=_revealSrc;}
   const learn=$('practiceMode').value==='learn';
   syncPlacementPanel();
 
@@ -3411,8 +3418,9 @@ function revealFrameSrc(q,showErased){
 // The reveal crossfades the original frame in over the erased frame
 // (~1s) instead of swapping instantly, so each defender is seen fading
 // back in at the spot where he stood — next to the player's dot. The
-// scored markers stay on top through the fade.
-function renderRevealFrame(w,q,score,showErased){
+// scored markers stay on top through the fade. Pass instant=true for
+// comparison toggles, which swap instantly instead of fading.
+function renderRevealFrame(w,q,score,showErased,instant){
   if(!w||!q||!score)return;
   const src=revealFrameSrc(q,showErased);
   let img=w.querySelector('img.revealBaseImg');
@@ -3422,11 +3430,12 @@ function renderRevealFrame(w,q,score,showErased){
   const token=w._revealToken;
   w.querySelectorAll('.revealFadeImg').forEach(f=>f.remove());
   const current=img.getAttribute('src');
-  if(current&&current!==src&&!showErased){
+  if(current&&current!==src&&!showErased&&!instant){
     const fade=document.createElement('img');
     fade.draggable=false;fade.alt='';fade.className='revealFadeImg';fade.src=src;
-    fade.style.left=img.offsetLeft+'px';fade.style.top=img.offsetTop+'px';
-    fade.style.width=img.offsetWidth+'px';fade.style.height=img.offsetHeight+'px';
+    // Sizing comes from the .revealFadeImg CSS (inset 0, 100% x 100%):
+    // copying offsetWidth/offsetHeight here read 0 when the base image
+    // had not laid out yet, leaving an invisible fade.
     w.appendChild(fade);
     const finish=()=>{if(token!==w._revealToken||!fade.isConnected)return;img.src=src;fade.remove()};
     fade.addEventListener('transitionend',finish,{once:true});
@@ -3538,7 +3547,9 @@ function finishSnap(){
   $('pickStatus').textContent=result;
   $('timer').textContent=answerElapsed.toFixed(2)+'s';
   renderLive();
-  setTimeout(showScore,900);
+  // The reveal fade runs ~1s: give it room to finish before the score
+  // screen takes over, or the player never sees the defenders come back.
+  setTimeout(showScore,1250);
 }
 function renderLive(){$('liveScore').textContent=game.score;$('liveCorrect').textContent=game.both;$('liveStreak').textContent=game.streak}
 function showScore(){$('gameScreen').classList.add('hidden');$('scoreScreen').classList.remove('hidden');const b=$('snapResult');b.textContent=`${game.lastResult} · ${game.lastTime.toFixed(2)}s`;b.className='resultBanner '+(game.lastPoints>=1000?'good':game.lastPoints>0?'partial':'bad');$('snapPoints').textContent='+'+game.lastPoints;$('scoreTotal').textContent=game.score;$('scoreAccuracy').textContent=Math.round(game.both/(game.index+1)*100)+'%';$('scoreAvgTime').textContent=(game.times.reduce((a,b)=>a+b,0)/game.times.length).toFixed(2)+'s';$('scoreStreak').textContent=game.streak;game.resultsShowErased=false;renderScoreRevealFrame();renderBoard($('scoreboard'),true);$('nextSnap').textContent=game.index===game.items.length-1?'Finish Game':'Next Snap'}
@@ -3546,13 +3557,10 @@ function renderScoreRevealFrame(){
   const wrap=$('scoreFrameWrap');
   if(!game.lastQuestion||!game.lastScore){wrap.classList.add('hidden');$('scoreFrameToggleWrap').classList.add('hidden');$('scoreFrameNote').classList.add('hidden');return}
   wrap.classList.remove('hidden');$('scoreFrameToggleWrap').classList.remove('hidden');$('scoreFrameNote').classList.remove('hidden');
-  // Seed the erased frame first so the score reveal crossfades the
-  // defenders back in instead of showing the original instantly.
-  if(!wrap.querySelector('img.revealBaseImg')&&!game.resultsShowErased){
-    const seed=document.createElement('img');seed.draggable=false;seed.alt='';seed.className='revealBaseImg';
-    seed.src=revealFrameSrc(game.lastQuestion,true);wrap.appendChild(seed);
-  }
-  renderRevealFrame(wrap,game.lastQuestion,game.lastScore,game.resultsShowErased);
+  // The reveal already happened on the game screen — the score screen
+  // shows the original directly. The toggle flips to the erased frame
+  // instantly for comparison (no second fade, no seed frame).
+  renderRevealFrame(wrap,game.lastQuestion,game.lastScore,game.resultsShowErased,true);
   $('scoreFrameToggle').textContent=game.resultsShowErased?'Show original — defenders back':'Show erased frame';
   $('scoreFrameNote').textContent=game.resultsShowErased?'This is the frame you placed on — defenders erased.':'Defenders are back — your dots against the real bodies.';
 }
@@ -3704,6 +3712,10 @@ function startLivePlayerSnap(msg){
   $('liveLockedOverlay').classList.add('hidden');$('liveRevealOverlay').classList.add('hidden');
   hideLookOverlay('liveLookCountdown');showSnapIntro('liveSnapIntro',q,Date.now()>=livePlayerState.startsAt);
   const w=$('liveJoinImage');w.innerHTML='';const img=document.createElement('img');img.src=q.image;img.draggable=false;img.alt='';w.appendChild(img);
+  // Preload the original frame now, so the reveal fade starts instantly
+  // instead of waiting on a first-time download from storage.
+  const _liveRevealSrc=revealFrameSrc(q,false);
+  if(_liveRevealSrc&&_liveRevealSrc!==img.src){const _livePre=new Image();_livePre.src=_liveRevealSrc;}
   renderLiveAnswerChoices(q);
 
   livePlayerTimer=setInterval(()=>{
@@ -3806,7 +3818,7 @@ function revealLivePlayerSnap(msg){
   $('liveRevealOverlay').classList.remove('hidden');
   $('liveRevealToggle').onclick=()=>{
     s.revealShowErased=!s.revealShowErased;
-    renderRevealFrame(w,s.question,score,s.revealShowErased);
+    renderRevealFrame(w,s.question,score,s.revealShowErased,true);
     $('liveRevealToggle').textContent=s.revealShowErased?'Show original — defenders back':'Show erased frame';
   };
   setTimeout(()=>showLivePlayerBoard(msg.scoreboard||[]),1200);
