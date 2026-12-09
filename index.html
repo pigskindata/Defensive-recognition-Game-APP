@@ -1226,7 +1226,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
       <div class="practiceHero">
         <div class="practiceEyebrow">Practice Mode · Defensive Recognition</div>
         <h1 id="practiceSectionTitle">Take-Home Practice</h1><div class="field"><label for="practiceSection">Training section</label><select id="practiceSection"><option value="all" selected>All Games</option><option value="place_the_front">Place the Front</option><option value="place_the_secondary">Place the Secondary</option></select></div>
-        <p class="muted">Read the play call on a black screen for 3 seconds, then study the formation during the 3-second LOOK countdown.<br>Then you get 1.5 seconds at full value, followed by 6.0 seconds of continuously declining value to zero.</p>
+        <p class="muted" id="practiceSectionDesc">Two dot-placement games. Each snap shows the frame with one unit erased — study the formation, then tap where each defender in that unit should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back. Points are pure placement accuracy — no time penalty.</p>
       </div>
       <div class="liveBankStrip"><span>LIVE GAME-WEEK BANK</span><strong id="practiceLiveOpponent">—</strong></div>
       <div class="cloudStatus">
@@ -1245,8 +1245,8 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
         </div>
       </div>
       <div class="practiceActions"><button class="btn statsBtn" id="viewMyStats">▥ &nbsp; VIEW MY STATS</button><button class="btn primary startPracticeBtn" id="startGame"><span>START PRACTICE</span><span id="startSnapLabel">10 SNAPS</span></button></div>
-      <div class="bankNote"><span class="pill" id="bankCount">0 questions loaded</span> &nbsp; Timed mode: 3.0s play call + 3.0s LOOK + 7.5s answer. Full credit first 1.5s, then value declines for 6.0s.</div>
-      <div class="cloudSaveStatus" id="cloudSaveStatus"><span class="cloudDot" id="cloudSaveDot"></span><span id="cloudSaveText">Cloud results ready</span></div>
+      <div class="bankNote"><span class="pill" id="bankCount">0 questions loaded</span> &nbsp; Timed mode: 3.0s play call + 3.0s LOOK + 7.5s to place your dots. Points are pure placement accuracy — no time penalty.</div>
+      <div class="cloudSaveStatus" id="cloudSaveStatus"><span class="cloudDot" id="cloudSaveDot"></span><span id="cloudSaveText">Sign in to save results to the cloud</span></div>
     </div>
 
     <div id="gameScreen" class="hidden">
@@ -1327,7 +1327,8 @@ const SUPABASE_URL='https://oexwdevhpxakuahzadsl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_VZwqJpdYDMvZ6XgmJcT-GQ_U4PjH3ia';
 const DEF_IMAGE_BUCKET='def-id-images';
 const PLAYER_EMAIL_DOMAIN='@players.pigskindata.com';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let sb=null;let SUPABASE_LOAD_ERROR='';
+try{if(!window.supabase)throw new Error('Supabase library failed to load. Check your connection and reload the page.');sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}catch(e){SUPABASE_LOAD_ERROR=e.message||String(e);}
 let currentUser=null;
 let currentProfile=null;
 let currentMemberships=[];
@@ -1344,6 +1345,8 @@ let coachSpots=[];
 let coachErasedFile=null;
 let coachErasedImg='';
 let editingErasedImagePath=null;
+let coachImg=null, coachFile=null;
+let editingQuestionId=null, editingOriginalImagePath=null, editingOriginalImageUrl='';
 function isDemoMode(){return currentIsPigskinAdmin&&!!demoOrganizationId}
 let DEF_PROFILES=[];
 let selectedPracticeDEF=null, selectedJoinDEF=null;
@@ -1815,6 +1818,10 @@ document.addEventListener('click',e=>{
 
 
 
+let questions=[];
+const PLAY_CALL_SECONDS=3.0;
+const LOOK_SECONDS=3.0;
+const FULL_CREDIT_SECONDS=1.5;
 const DECAY_SECONDS=6.0;
 const ANSWER_SECONDS=FULL_CREDIT_SECONDS+DECAY_SECONDS;
 const TOTAL_TIMED_SECONDS=PLAY_CALL_SECONDS+LOOK_SECONDS+ANSWER_SECONDS;
@@ -2279,6 +2286,14 @@ $('cancelRecoveryBtn').onclick=()=>{passwordLandingActive=false;history.replaceS
 
 async function loadQuestionsFromSupabase(){
   const dot=$('practiceCloudDot'), txt=$('practiceCloudText');
+  if(!sb){
+    questions=[];
+    renderQuestionList();updateBankCount();
+    if(dot){dot.classList.remove('good');dot.classList.add('bad')}
+    if(txt)txt.textContent='Question bank unavailable — Supabase did not load. Reload the page.';
+    if($('bankCount'))$('bankCount').textContent='Question bank unavailable';
+    return;
+  }
   if(!currentUser||!currentOrganizationId){
     questions=[];
     renderQuestionList();updateBankCount();
@@ -2293,6 +2308,7 @@ async function loadQuestionsFromSupabase(){
     renderQuestionList();updateBankCount();
     if(dot){dot.classList.remove('good');dot.classList.add('bad')}
     if(txt)txt.textContent='Question bank unavailable';
+    if($('bankCount'))$('bankCount').textContent='Question bank unavailable';
     if($('saveMessage'))$('saveMessage').textContent='Could not load question bank: '+error.message;
     return;
   }
@@ -2313,17 +2329,20 @@ function updateBankCount(){
   if(!currentUser){
     $('bankCount').textContent='Sign in to load practice questions';
     if($('practiceCloudText'))$('practiceCloudText').textContent='Sign in to load your program question bank.';
+    if($('cloudSaveText'))$('cloudSaveText').textContent='Sign in to save results to the cloud';
     $('practiceCloudDot')?.classList.remove('good');$('practiceCloudDot')?.classList.add('bad');
     return;
   }
   if(!currentOrganizationId){
     $('bankCount').textContent=currentIsPigskinAdmin?'No program selected':'No program attached';
     if($('practiceCloudText'))$('practiceCloudText').textContent=currentIsPigskinAdmin?'Pigskin admin account — invite or choose a program in Coach view.':'Your account is not attached to a program yet.';
+    if($('cloudSaveText'))$('cloudSaveText').textContent='No program attached — results cannot save yet';
     $('practiceCloudDot')?.classList.remove('good');$('practiceCloudDot')?.classList.add('bad');
     return;
   }
   const publishedPractice=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both')).length;
   $('bankCount').textContent=`${publishedPractice} LIVE practice question${publishedPractice===1?'':'s'} loaded`;
+  if($('cloudSaveText'))$('cloudSaveText').textContent='Cloud results ready';
   if($('practiceCloudText')){
     $('practiceCloudText').textContent=publishedPractice===1
       ? '1 LIVE practice question ready'
@@ -2341,9 +2360,16 @@ $('goCoach').onclick=async()=>{await exitLandscapeGameMode();show('coachView');}
 $('viewMyStats').onclick=()=>{show('profilesView');loadProfileStatsFromSupabase();};
 $('snapCount').addEventListener('change',()=>{$('startSnapLabel').textContent=$('snapCount').value==='all'?'ALL SNAPS':$('snapCount').value+' SNAPS'});
 
+const PRACTICE_SECTION_DESCRIPTIONS={
+  all:'Two dot-placement games. Each snap shows the frame with one unit erased — study the formation, then tap where each defender in that unit should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back. Points are pure placement accuracy — no time penalty.',
+  place_the_front:'Place the Front — the defensive line and linebackers are erased from the still. Read the play call for 3 seconds, study the formation for 3 seconds, then place all 7 dots where the front should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back.',
+  place_the_secondary:'Place the Secondary — the defensive backs are erased from the still. Read the play call for 3 seconds, study the formation for 3 seconds, then place all 4 dots where the secondary should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back.'
+};
 function updatePracticeSection(){
   const section=$('practiceSection').value;
-  $('practiceSectionTitle').textContent=section&&section!=='all'?`Take-Home Practice · ${DEF_CATEGORY_LABELS[section]||section}`:'Take-Home Practice';updateBankCount();
+  $('practiceSectionTitle').textContent=section&&section!=='all'?`Take-Home Practice · ${DEF_CATEGORY_LABELS[section]||section}`:'Take-Home Practice';
+  const desc=$('practiceSectionDesc');if(desc)desc.textContent=PRACTICE_SECTION_DESCRIPTIONS[section]||PRACTICE_SECTION_DESCRIPTIONS.all;
+  updateBankCount();
 }
 $('practiceSection').onchange=updatePracticeSection;
 function updateReadEditor(){
@@ -3666,7 +3692,7 @@ renderQuestionList();updateBankCount();renderBoard($('scoreboard'));renderCoachI
 setDefaultBrandLogos();
 handleAuthLanding();
 refreshAuth();
-sb.auth.onAuthStateChange((event,session)=>{
+if(sb)sb.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){
     authLandingHandled=true;
     setTimeout(enterRecoveryMode,0);
