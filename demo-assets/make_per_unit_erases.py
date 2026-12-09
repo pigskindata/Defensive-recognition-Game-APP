@@ -12,8 +12,9 @@ pixel comes from the frame itself.
 
 Usage:
   python3 make_per_unit_erases.py
-Writes place-the-front-demo-erased.png and
-place-the-secondary-demo-erased.png next to the spots JSON in demo-assets.
+Writes place-the-front-demo-erased.png,
+place-the-secondary-demo-erased.png, and
+place-the-backend-demo-erased.png next to the spots JSON in demo-assets.
 """
 import math
 import random
@@ -29,6 +30,14 @@ FRONT = [(0.29, 0.302), (0.38, 0.291), (0.445, 0.344), (0.589, 0.316),
 FRONT_EXTRA = [(0.50, 0.41)]
 SECONDARY = [(0.172, 0.135), (0.286, 0.178), (0.47, 0.17), (0.739, 0.796)]
 SECONDARY_EXTRA = []
+# Back end (Dec 9, 2026): linebackers appear in BOTH games, so the
+# Place the Secondary unit is the secondary 4 PLUS the 4 linebackers
+# from the front set. The 3 down linemen stay visible.
+BACKEND = SECONDARY + [(0.33, 0.353), (0.365, 0.4), (0.477, 0.467),
+                       (0.589, 0.316)]
+# Same second tap as the front frame: the (0.477, 0.467) linebacker's
+# torso leans up-right of his marked spot and pokes out of the first disc.
+BACKEND_EXTRA = [(0.50, 0.41)]
 RADIUS_FRAC = 0.032  # same as ERASE_RADIUS_FRAC in index.html
 GRAIN_CHANCE = 0.15
 
@@ -167,3 +176,4 @@ def build(spots, out_name, extra=()):
 if __name__ == "__main__":
     build(FRONT, "place-the-front-demo-erased.png", FRONT_EXTRA)
     build(SECONDARY, "place-the-secondary-demo-erased.png", SECONDARY_EXTRA)
+    build(BACKEND, "place-the-backend-demo-erased.png", BACKEND_EXTRA)

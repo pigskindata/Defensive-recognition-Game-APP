@@ -12,9 +12,9 @@ places dots where the unit should be and is scored against the true
 spots.
 
 - **Place the Front** — erases the front (DL + LBs); the secondary stays
-  visible as context. Default 7 defenders to place.
-- **Place the Secondary** — erases the secondary (DBs — corners +
-  safeties); the front stays visible. Default 4 defenders to place.
+  visible as context. Default 7 defenders to place. Seed from the end zone cut.
+- **Place the Secondary** — erases the secondary and the backers (DBs +
+  LBs); the defensive line stays visible. Default 8 defenders to place. Seed from the sideline image.
 
 Coach marks true spots for the placed unit on the ORIGINAL frame; count
 per question (default = marked unit size); the player must place exactly

@@ -1050,7 +1050,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 <h3>Place the Front</h3>
 <p class="muted">The front (linemen + linebackers) is erased from the frame; the secondary stays visible. The player places dots where the front should be. A 3-4 or 4-3 front is 7 men.</p>
 <ol>
-<li>Upload the still under Film screenshot.</li>
+<li>Upload the end zone cut under Film screenshot.</li>
 <li>Set Game to Place the Front.</li>
 <li>Tap the frame to mark the 7 front spots, then attach the erased frame.</li>
 <li>Name the play and set Question use, Status to Published, and Library to LIVE - current opponent.</li>
@@ -1059,11 +1059,11 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
 </div>
 <div>
 <h3>Place the Secondary</h3>
-<p class="muted">The secondary (corners + safeties) is erased from the frame; the front stays visible. The player places dots where the secondary should be. A base secondary is 4 defensive backs.</p>
+<p class="muted">The secondary and the backers (corners + safeties + linebackers) are erased from the frame; the defensive line stays visible. The player places dots where the secondary and the backers should be. The back end is 8 defenders: 4 defensive backs + 4 linebackers.</p>
 <ol>
-<li>Upload the still under Film screenshot.</li>
+<li>Upload the sideline image under Film screenshot.</li>
 <li>Set Game to Place the Secondary.</li>
-<li>Tap the frame to mark the 4 secondary spots, then attach the erased frame.</li>
+<li>Tap the frame to mark the 8 back-end spots, then attach the erased frame.</li>
 <li>Name the play and set Question use, Status to Published, and Library to LIVE - current opponent.</li>
 <li>Save Question to Supabase, then run a test rep in Practice.</li>
 </ol>
@@ -1095,6 +1095,7 @@ body.game-mode #timer{font-size:clamp(17px,3.5vw,31px)!important;min-width:41px!
         <div class="coachMetaGrid">
           <div class="field"><label>Opponent / Team</label><input id="qOpponent" placeholder="e.g. Opponent" /></div>
           <div class="field"><label for="qCategory">Game</label><select id="qCategory"><option value="place_the_front">Place the Front — Where should they be?</option><option value="place_the_secondary">Place the Secondary — Where should they be?</option></select></div>
+<p class="muted" id="qAngleHint"></p>
 <div id="placeDefensePanel" class="hidden">
 <div class="field"><label for="qDefenderCount">How many defenders to place</label><input id="qDefenderCount" type="number" min="1" max="11" step="1" value="7" /></div>
 <div class="field"><label for="qTolerance">How close counts — smaller is stricter (0.045 is about a step)</label><input id="qTolerance" type="number" min="0.01" max="0.15" step="0.005" value="0.045" /></div>
@@ -1849,17 +1850,18 @@ async function hydrateQuestionImages(list){
 // the unit should be. No answer choices anywhere in this app.
 const DEF_CATEGORIES=[
   {value:'place_the_front',label:'Place the Front',prompt:'Place the front — tap where each lineman and linebacker should be.'},
-  {value:'place_the_secondary',label:'Place the Secondary',prompt:'Place the secondary — tap where each defensive back should be.'}
+  {value:'place_the_secondary',label:'Place the Secondary',prompt:'Place the secondary and the backers — tap where each defensive back and linebacker should be.'}
 ];
 const DEF_CATEGORY_LABELS=Object.fromEntries(DEF_CATEGORIES.map(c=>[c.value,c.label]));
 const DEF_CATEGORY_PROMPTS=Object.fromEntries(DEF_CATEGORIES.map(c=>[c.value,c.prompt]));
 const PLACE_GAME_CATEGORIES=['place_the_front','place_the_secondary'];
 function isPlaceGame(category){return PLACE_GAME_CATEGORIES.includes(category)}
-// Default dot counts per unit: a 3-4 or 4-3 front is 7 men, a secondary is
-// 4 defensive backs (2 corners + 2 safeties). The coach sets the exact
-// count per question; these are only the starting values.
+// Default dot counts per unit: a 3-4 or 4-3 front is 7 men, the back end
+// is 8 men (4 defensive backs — 2 corners + 2 safeties — plus 4
+// linebackers). The coach sets the exact count per question; these are
+// only the starting values.
 const PLACE_FRONT_DEFAULT_COUNT=7;
-const PLACE_SECONDARY_DEFAULT_COUNT=4;
+const PLACE_SECONDARY_DEFAULT_COUNT=8;
 function placeDefaultCount(category){return category==='place_the_secondary'?PLACE_SECONDARY_DEFAULT_COUNT:PLACE_FRONT_DEFAULT_COUNT}
 function completeQuestion(q){
   if(!isPlaceGame(q.category))return false;
@@ -2192,7 +2194,7 @@ async function refreshAuth(){
 $('signInBtn').onclick=()=>openAccountLogin('practice');
 $('signOutBtn').onclick=()=>signOutAccount();
 $('accessPausedSignOut').onclick=()=>signOutAccount();
-renderQuestionList();updateBankCount();
+renderQuestionList();updateBankCount();updateReadEditor();
 
 function recoveryRedirectUrl(){
   if(location.protocol==='http:'||location.protocol==='https:'){
@@ -2363,7 +2365,7 @@ $('snapCount').addEventListener('change',()=>{$('startSnapLabel').textContent=$(
 const PRACTICE_SECTION_DESCRIPTIONS={
   all:'Two dot-placement games. Each snap shows the frame with one unit erased — study the formation, then tap where each defender in that unit should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back. Points are pure placement accuracy — no time penalty.',
   place_the_front:'Place the Front — the defensive line and linebackers are erased from the still. Read the play call for 3 seconds, study the formation for 3 seconds, then place all 7 dots where the front should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back.',
-  place_the_secondary:'Place the Secondary — the defensive backs are erased from the still. Read the play call for 3 seconds, study the formation for 3 seconds, then place all 4 dots where the secondary should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back.'
+  place_the_secondary:'Place the Secondary — the defensive backs and the linebackers are erased from the still. Read the play call for 3 seconds, study the formation for 3 seconds, then place all 8 dots where the secondary and the backers should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back.'
 };
 function updatePracticeSection(){
   const section=$('practiceSection').value;
@@ -2374,6 +2376,8 @@ function updatePracticeSection(){
 $('practiceSection').onchange=updatePracticeSection;
 function updateReadEditor(){
   const category=$('qCategory').value;
+  const angleHint=$('qAngleHint');
+  if(angleHint)angleHint.textContent=category==='place_the_secondary'?'Upload the sideline image — that is the angle that shows where the secondary and the backers should be.':'Upload the end zone cut — that is the angle that shows where the front should be.';
   $('qReadInstructions').textContent='Mark where each defender in this unit stood on the frame, then attach the erased frame. A play only reaches players once every spot is marked and the erased frame is attached.';
   syncPlaceDefensePanel();
   renderCoachImage();
