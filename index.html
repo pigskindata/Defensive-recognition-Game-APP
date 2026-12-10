@@ -2434,7 +2434,7 @@ $('coachTab').onclick=()=>{show('coachView');loadCoachUsage()}; $('hostTab').onc
 $('profilesTab').onclick=()=>{show('profilesView');loadProfileStatsFromSupabase();
 loadCloudBoard();};
 $('playTab').onclick=()=>{show('playView');loadQuestionsFromSupabase();loadProfileStatsFromSupabase();};
-$('practiceTab').onclick=()=>{$('practiceSection').value='all';updatePracticeSection();show('playView');renderProfiles();updateBankCount();loadQuestionsFromSupabase();loadProfileStatsFromSupabase();};
+$('practiceTab').onclick=async()=>{$('practiceSection').value='all';updatePracticeSection();show('playView');renderProfiles();updateBankCount();await loadQuestionsFromSupabase();loadProfileStatsFromSupabase();await startPracticeGame();};
 $('goCoach').onclick=async()=>{await exitLandscapeGameMode();show('coachView');};
 $('viewMyStats').onclick=()=>{show('profilesView');loadProfileStatsFromSupabase();};
 $('snapCount').addEventListener('change',()=>{$('startSnapLabel').textContent=$('snapCount').value==='all'?'ALL SNAPS':$('snapCount').value+' SNAPS'});
@@ -3336,7 +3336,7 @@ function showLookOverlay(id,value,go=false){
 function hideLookOverlay(id){$(id)?.classList.add('hidden')}
 
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
-$('startGame').onclick=async()=>{
+async function startPracticeGame(){
   if(!currentUser){openAccountLogin('practice');return}
   if(programAccessPaused()){alert('Program access is paused. Contact Pigskin Data to restore access.');show('accessPausedView');return}
   if(currentIsPigskinAdmin&&!currentOrganizationId){alert('You are signed in as a Pigskin admin. Practice needs a program player profile — use Admin Demo, Invite Coach, or Program Access in Coach view.');show('coachView');return}
@@ -3347,8 +3347,10 @@ $('startGame').onclick=async()=>{
   if(selectedDEF.id!==currentUser.id){alert('You can only play under your signed-in account. Select your own profile.');renderProfiles();return}
   if(selectedDEF.enabled===false){openDeactivatedAccount();return}
   if(selectedDEF.mustChange){openRequiredPasswordChange(selectedDEF,'practice');return}
-  await confirmLandscapeBeforeFirstSnap();
-  const availableQuestions=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both'));if(!availableQuestions.length){alert('No published practice questions are available yet.');if(currentIsPigskinAdmin||isStaffRole(currentRole))show('coachView');return}const name=$('playerName').value.trim()||'Player';let n=$('snapCount').value==='all'?availableQuestions.length:+$('snapCount').value;const pool=$('randomizeOrder')?.checked?shuffle(availableQuestions):[...availableQuestions];let sessionId=null;if(!isDemoMode())try{const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'def',mode:'practice',room_code:null,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError)throw sessionError;sessionId=sessionRow.id}catch(e){console.warn('Practice session could not be created:',e)}game={name,sessionId,items:pool.slice(0,Math.min(n,availableQuestions.length)),index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],pick:null,startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};$('startScreen').classList.add('hidden');$('finalScreen').classList.add('hidden');$('scoreScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');await enterLandscapeGameMode();loadSnap()};
+  const _isLandscape=window.matchMedia?.('(orientation: landscape)')?.matches||window.innerWidth>window.innerHeight;
+  if(!_isLandscape)await confirmLandscapeBeforeFirstSnap();
+  const availableQuestions=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both'));if(!availableQuestions.length){alert('No published practice questions are available yet.');if(currentIsPigskinAdmin||isStaffRole(currentRole))show('coachView');return}const name=$('playerName').value.trim()||'Player';let n=$('snapCount').value==='all'?availableQuestions.length:+$('snapCount').value;const pool=$('randomizeOrder')?.checked?shuffle(availableQuestions):[...availableQuestions];let sessionId=null;if(!isDemoMode())try{const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'def',mode:'practice',room_code:null,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError)throw sessionError;sessionId=sessionRow.id}catch(e){console.warn('Practice session could not be created:',e)}game={name,sessionId,items:pool.slice(0,Math.min(n,availableQuestions.length)),index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],pick:null,startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};$('startScreen').classList.add('hidden');$('finalScreen').classList.add('hidden');$('scoreScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');await enterLandscapeGameMode();loadSnap()}
+$('startGame').onclick=startPracticeGame;
 function loadSnap(){
   clearInterval(game.timerId);
   game.pick=null;game.done=false;game.phase='loading';game.answerStartedAt=0;
