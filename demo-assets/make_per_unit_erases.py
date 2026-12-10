@@ -3,11 +3,16 @@
 
 Deterministic port of the in-app tap-to-erase algorithm (see index.html,
 eraseAt): each defender is painted over with the surrounding turf. The disc
-is filled with the ring's average color, grain is sampled from ring pixels
-so the turf texture looks real, and a yard line crossing the disc is
+is filled by translating real turf from along the mowing stripes, so the
+fill keeps grass texture and stripe phase instead of reading as a flat
+blurry blob (the old ring-average fill did exactly that, and the blobs
+telegraphed where the defenders had been). Only turf pixels are copied in;
+anything else falls back to the ring's smooth profile color, so no ghost
+body part is painted into the disc. A yard line crossing the disc is
 redrawn from the ring's white samples. The seam is feathered over the
-outer 6 px. No shifted copies: shifting the canvas would drag neighboring
-defenders into the disc as ghosts. No blurred blobs, no grey boxes — every
+outer 6 px. Discs are erased in reverse order so a disc's translation
+source is already-erased turf, never a live defender waiting its turn.
+No shifted copies of bodies, no blurred blobs, no grey boxes — every
 pixel comes from the frame itself.
 
 Usage:
@@ -39,6 +44,7 @@ BACKEND = SECONDARY + [(0.33, 0.353), (0.365, 0.4), (0.477, 0.467),
 # torso leans up-right of his marked spot and pokes out of the first disc.
 BACKEND_EXTRA = [(0.50, 0.41)]
 RADIUS_FRAC = 0.032  # same as ERASE_RADIUS_FRAC in index.html
+OFFSET = (100, 60)  # translation-fill shift, along the mowing stripes
 GRAIN_CHANCE = 0.15
 
 
@@ -145,17 +151,19 @@ def erase_one(canvas, nx, ny):
             if line and abs(-dx * sin_t + dy * cos_t) <= 2:
                 target = line[1]
             else:
-                target = profile_color(angles, colors, avg, theta)
-                if random.random() < GRAIN_CHANCE and angles:
-                    # Local grain, blended halfway so it textures without
-                    # drawing hard wedges: a turf sample from near this
-                    # pixel's angle, mixed into the profile color.
-                    import bisect
-                    two_pi = 2 * math.pi
-                    t = theta % two_pi
-                    i = bisect.bisect_left(angles, t) % len(angles)
-                    g = colors[random.randrange(max(0, i - 8), min(len(colors), i + 9)) % len(colors)]
-                    target = tuple(round((target[j] + g[j]) / 2) for j in range(3))
+                # Translation fill: copy real surrounding turf shifted along
+                # the mowing-stripe direction, so the fill keeps the grass
+                # texture and the stripe phase instead of reading as a flat
+                # blurry blob. (A radial mirror made a visible swirl.) Only
+                # turf pixels are copied in; anything else (a nearby body, a
+                # yard number, paint) falls back to the smooth profile color,
+                # so no ghost body part is ever painted into the disc.
+                sox, soy = OFFSET
+                srx, sry = gx + sox, gy + soy
+                if 0 <= srx < w and 0 <= sry < h and is_turf(pxs[srx, sry][:3]):
+                    target = pxs[srx, sry][:3]
+                else:
+                    target = profile_color(angles, colors, avg, theta)
             orig = pxs[gx, gy][:3]
             pxs[gx, gy] = tuple(
                 round(orig[i] + (target[i] - orig[i]) * edge) for i in range(3))
@@ -165,7 +173,11 @@ def erase_one(canvas, nx, ny):
 def build(spots, out_name, extra=()):
     random.seed(7)  # deterministic grain, same output every run
     canvas = Image.open(SRC).convert("RGB")
-    for x, y in list(spots) + list(extra):
+    # Erase in reverse order: the translation fill samples down-right, so a
+    # disc's source region must already be erased turf, never a live
+    # defender waiting its turn (which the turf guard would turn into a
+    # smooth fallback patch).
+    for x, y in reversed(list(spots) + list(extra)):
         canvas = erase_one(canvas, x, y)
     path = f"{OUT_DIR}/{out_name}"
     canvas.save(path, "PNG")
