@@ -772,6 +772,20 @@ body.game-mode #loggedInBar{display:none!important}
 }
 
 
+/* Landscape-ready overlay is a fixed modal, always in view wherever
+   the Start Practice button sits. (It used to be an in-flow block at
+   the top of the document, so tapping Start from below the fold
+   opened it off-screen and looked like a dead button.) */
+.landscapeReadyModal{
+  position:fixed;inset:0;z-index:30000;display:grid;place-items:center;
+  padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(10px)
+}
+.landscapeReadyCard{
+  position:relative;width:min(560px,100%);padding:23px;border-radius:20px;
+  background:linear-gradient(145deg,#151a20,#090d11);border:1px solid #363e47;
+  box-shadow:0 30px 90px rgba(0,0,0,.55);text-align:center
+}
+
 /* =========================================================
    v7.7 LANDSCAPE READY COLLAPSE
    Portrait = full instructions
