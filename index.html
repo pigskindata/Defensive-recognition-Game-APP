@@ -664,6 +664,11 @@ body.game-mode #finalScreen #goCoach{
 .playerAccessBar button{
   margin-left:auto;border:0;background:none;color:var(--brand-accent);font-size:10px;font-weight:1000;cursor:pointer;text-transform:uppercase
 }
+.loggedInBar{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:2px 4px 0;color:var(--muted);font-size:13px;font-weight:700}
+.loggedInBar .accessDot{width:8px;height:8px;border-radius:50%;background:#7c8794;box-shadow:0 0 0 4px rgba(124,135,148,.08);flex:none}
+.loggedInBar.signedIn{color:#82eba0}
+.loggedInBar.signedIn .accessDot{background:#32c766;box-shadow:0 0 0 4px rgba(50,199,102,.1)}
+body.game-mode #loggedInBar{display:none!important}
 .profileCard.lockedProfile:before{
   content:'🔒';position:absolute;left:9px;top:9px;z-index:6;
   width:29px;height:29px;display:grid;place-items:center;border-radius:50%;
@@ -992,6 +997,7 @@ body.game-mode #gameImageWrap img.revealFadeImg.fadeIn,.liveFilmWrap img.revealF
       <button class="btn primary" id="playTab">Take-Home Practice</button>
     </div>
   </div>
+  <div class="loggedInBar" id="loggedInBar"><span class="accessDot"></span><span id="loggedInText">Logged in as: Not signed in</span></div>
 
   <section id="coachView" class="hidden">
 <div id="coachUsagePanel" class="card hidden" style="margin-bottom:20px">
@@ -1444,6 +1450,16 @@ function renderPlayerAccess(){
       el.innerHTML='<span class="accessDot"></span><span>Sign in with your player username or coach email.</span><button type="button" data-account-signin>Sign In</button>';
     }
   }
+  renderLoggedInAs();
+}
+
+function renderLoggedInAs(){
+  const bar=$('loggedInBar'),text=$('loggedInText');if(!bar||!text)return;
+  if(currentPlayerIdentity){bar.classList.add('signedIn');text.innerHTML=`Logged in as: <strong>${escapeHtml(currentPlayerIdentity.display_name)}</strong>`;}
+  else if(currentUser&&currentIsPigskinAdmin){bar.classList.add('signedIn');text.innerHTML=`Logged in as: <strong>${escapeHtml(currentUser.email||currentDisplayName())}</strong> · Pigskin admin`;}
+  else if(currentUser&&isStaffRole(currentRole)){bar.classList.add('signedIn');text.innerHTML=`Logged in as: <strong>${escapeHtml(currentUser.email||currentDisplayName())}</strong> · ${escapeHtml(currentRole)}`;}
+  else if(currentUser){bar.classList.add('signedIn');text.innerHTML=`Logged in as: <strong>${escapeHtml(currentUser.email||currentDisplayName())}</strong>`;}
+  else{bar.classList.remove('signedIn');text.textContent='Logged in as: Not signed in';}
 }
 
 function completeProfileSelection(qb,mode){
@@ -1649,6 +1665,7 @@ $('changeAccountPasswordBtn').onclick=()=>changeAccountPassword();
 async function signOutAccount(){
   try{await sb.auth.signOut()}catch(e){}
   clearAccountContext();
+  renderLoggedInAs();
   closeAccountModal(true);
   renderQuestionList();updateBankCount();
   renderBoard($('scoreboard'));renderBoard($('finalBoard'));
