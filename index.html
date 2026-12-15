@@ -3382,9 +3382,7 @@ function loadSnap(){
   const learn=$('practiceMode').value==='learn';
   syncPlacementPanel();
 
-  
-  const begin=()=>{
-    let began=false;
+  let began=false;
   const activeGame=game,activeIndex=game.index;
   const sameSnap=()=>game===activeGame&&game.index===activeIndex&&img.parentNode===w&&!game.done;
   const failed=()=>{
@@ -3397,6 +3395,8 @@ function loadSnap(){
     retry.onclick=(event)=>{event.stopPropagation();if(sameSnap())loadSnap()};
     w.appendChild(retry);
   };
+  const begin=()=>{
+    if(began||!sameSnap())return;began=true;
     game.startedAt=performance.now();
     game.phase='intro';showSnapIntro('practiceSnapIntro',q);
     $('pickStatus').textContent='Read play call';$('timer').textContent='READY';
@@ -3433,7 +3433,12 @@ function loadSnap(){
     game.timerId=setInterval(tick,40);
   };
 
-  if(began||!sameSnap())return;began=true;
+  $('pickStatus').textContent='Loading film';
+  img.onload=()=>img.naturalWidth?begin():failed();
+  img.onerror=failed;
+  if(img.complete)(img.naturalWidth?begin:failed)();
+  const nextFilm=game.items[game.index+1]?.erasedImage||game.items[game.index+1]?.image;
+  if(nextFilm&&nextFilm!==(q.erasedImage||q.image)){const pre=new Image();pre.src=nextFilm;}
   renderLive();
 }
 
@@ -3853,35 +3858,29 @@ async function lockLivePlayerAnswer(){
   ]);
 }
 function revealLivePlayerSnap(msg){
-  renderRevealFrame(w,s.question,score,false);
-  if(livePlayerTimer)clearInterval(livePlayerTimer);
   const s=livePlayerState;if(!s||msg.roundToken!==s.roundToken||s.revealShown)return;
   s.revealShown=true;s.locked=true;
+  if(livePlayerTimer)clearInterval(livePlayerTimer);
+  hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');
+  $('liveLockedOverlay').classList.add('hidden');
   const w=$('liveJoinImage');
   const score=s.placedScore||scorePlacedDots(s.placedDots||[],msg.defenderSpots||s.question.defenderSpots,s.question.tolerance);
   s.revealShowErased=false;
   // Reveal: defenders reappear on the original frame, dots against the
   // real bodies. The toggle flips back to the erased frame for comparison.
-  $('pickStatus').textContent='Loading film';
-  img.onload=()=>img.naturalWidth?begin():failed();
-  img.onerror=failed;
-  if(img.complete)(img.naturalWidth?begin:failed)();
-  const nextFilm=game.items[game.index+1]?.erasedImage||game.items[game.index+1]?.image;
-  if(nextFilm&&nextFilm!==(q.erasedImage||q.image)){const pre=new Image();pre.src=nextFilm;}
+  renderRevealFrame(w,s.question,score,false);
   const txt=`${score.correct} OF ${score.total} RIGHT`;
-  hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');
-  $('liveLockedOverlay').classList.add('hidden');
+  $('liveRevealOverlay').innerHTML=`<strong>${txt}</strong><span>+${s.points}</span><button class="btn" id="liveRevealToggle" type="button">Show erased frame</button><button class="btn primary" id="liveRevealContinue" type="button">View Scoreboard</button>`;
   $('liveRevealOverlay').classList.remove('hidden');
   $('liveRevealToggle').onclick=()=>{
     s.revealShowErased=!s.revealShowErased;
     renderRevealFrame(w,s.question,score,s.revealShowErased,true);
     $('liveRevealToggle').textContent=s.revealShowErased?'Show original — defenders back':'Show erased frame';
   };
-  $('liveRevealOverlay').innerHTML=`<strong>${txt}</strong><span>+${s.points}</span><button class="btn" id="liveRevealToggle" type="button">Show erased frame</button><button class="btn primary" id="liveRevealContinue" type="button">View Scoreboard</button>`;
+  $('liveRevealContinue').onclick=()=>{if(livePlayerState===s)showLivePlayerBoard(msg.scoreboard||[])};
 }
 function showLivePlayerBoard(board){$('livePlayerGame').classList.add('hidden');$('livePlayerScoreboard').classList.remove('hidden');const mine=board.find(x=>x.profileId===livePlayer.profileId),last=mine?.last;let title='Round Complete';if(last){const count=livePlayerState.question.defenderCount||placeDefaultCount(livePlayerState.question.category);const got=Math.round((last.correct||0)*count);title=`${got} of ${count} right · ${last.time.toFixed(2)}s`}$('livePlayerRoundTitle').textContent=title;$('livePlayerResult').textContent=last?`+${last.points} · Total ${mine.score}`:'No answer recorded';$('livePlayerBoard').innerHTML=board.map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong></div><div class="pts">${p.score||0}</div></div>`).join('')}
-function showLivePlayerFinal(board){const s=livePlayerState;if(!s||msg.roundToken!==s.roundToken||s.revealShown)return;
-  s.revealShown=true;s.locked=true;$('livePlayerGame').classList.add('hidden');$('livePlayerScoreboard').classList.remove('hidden');$('livePlayerRoundTitle').textContent='Game Complete';$('livePlayerResult').textContent='Final Scoreboard';$('livePlayerBoard').innerHTML=(board||[]).sort((a,b)=>b.score-a.score).map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong></div><div class="pts">${p.score||0}</div></div>`).join('')}
+function showLivePlayerFinal(board){hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');$('livePlayerGame').classList.add('hidden');$('livePlayerScoreboard').classList.remove('hidden');$('livePlayerRoundTitle').textContent='Game Complete';$('livePlayerResult').textContent='Final Scoreboard';$('livePlayerBoard').innerHTML=(board||[]).sort((a,b)=>b.score-a.score).map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong></div><div class="pts">${p.score||0}</div></div>`).join('')}
 window.addEventListener('beforeunload',()=>{try{cleanupLiveChannel()}catch(e){}});
 
 
