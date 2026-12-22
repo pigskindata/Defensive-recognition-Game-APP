@@ -8,7 +8,7 @@
 // some but not all, missed means none.
 
 const SUPABASE_URL = 'https://oexwdevhpxakuahzadsl.supabase.co';
-const PUBLIC_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
+const PUBLIC_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_VZwqJpdYDMvZ6XgmJcT-GQ_U4PjH3ia';
 const TZ = 'America/Chicago';
 const STAFF_ROLES = ['owner', 'admin', 'coach'];
 const ROLE_RANK = { owner: 0, admin: 1, coach: 2, viewer: 3 };
