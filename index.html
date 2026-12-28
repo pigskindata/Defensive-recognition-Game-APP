@@ -13,7 +13,7 @@
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
 button,input,select{font:inherit}.app{max-width:1180px;margin:0 auto;padding:18px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.brand{font-weight:900;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-weight:600;letter-spacing:0;font-size:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;background:var(--panel2);color:var(--text)}.btn.primary{background:var(--accent);color:#171717}.btn.good{background:var(--good);color:#07130b}.btn.bad{background:var(--bad);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 12px 35px rgba(0,0,0,.22)}.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 360px;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}.app{padding:10px}.topbar{align-items:flex-start;flex-direction:column}}
 h1,h2,h3,p{margin-top:0}.muted{color:var(--muted)}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:13px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#101318;color:var(--text)}
-.imageWrap{position:relative;background:#050607;border-radius:16px;overflow:hidden;min-height:280px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}.imageWrap img{display:block;max-width:100%;width:100%;height:auto;user-select:none;-webkit-user-drag:none}.placeholder{color:var(--muted);padding:48px;text-align:center}.marker{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%);display:grid;place-items:center;font-weight:900;background:rgba(0,0,0,.55);box-shadow:0 0 0 3px rgba(0,0,0,.3);pointer-events:none}.marker.correct{background:rgba(50,199,102,.85)}.marker.wrong{background:rgba(255,93,93,.9)}.marker.pick{background:rgba(242,193,78,.92);color:#111}.marker.target{background:rgba(255,140,0,.95);color:#111}.placementPanel{display:grid;gap:10px;margin-top:12px}.placementPanel .placementRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.placementCounter{font-weight:900}.eraseCanvas{width:100%;height:auto;display:block;cursor:crosshair;touch-action:none}.erasedPreview{max-width:100%;border-radius:12px;margin-top:8px;display:block}
+.imageWrap{position:relative;background:#050607;border-radius:16px;overflow:hidden;min-height:280px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}.imageWrap img{display:block;max-width:100%;width:100%;height:auto;user-select:none;-webkit-user-drag:none}.placeholder{color:var(--muted);padding:48px;text-align:center}.marker{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%);display:grid;place-items:center;font-weight:900;background:rgba(0,0,0,.55);box-shadow:0 0 0 3px rgba(0,0,0,.3);pointer-events:none}.marker.correct{background:rgba(50,199,102,.85)}.marker.wrong{background:rgba(255,93,93,.9)}.marker.pick{background:rgba(242,193,78,.92);color:#111}.marker.target{background:rgba(255,140,0,.95);color:#111}.marker.own{box-shadow:0 0 0 4px #f2c14e,0 0 18px rgba(242,193,78,.9);width:40px;height:40px;font-size:12px}.spotLabelGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}.spotLabelGrid label{font-size:12px;font-weight:800;color:var(--muted)}.spotLabelGrid input{width:100%;margin-top:4px;text-transform:uppercase}.placementPanel{display:grid;gap:10px;margin-top:12px}.placementPanel .placementRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.placementCounter{font-weight:900}.eraseCanvas{width:100%;height:auto;display:block;cursor:crosshair;touch-action:none}.erasedPreview{max-width:100%;border-radius:12px;margin-top:8px;display:block}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.stat{background:var(--panel2);border-radius:12px;padding:10px;text-align:center}.stat strong{display:block;font-size:22px}.stat span{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:800}.timer{font-size:42px;font-weight:1000;line-height:1;text-align:center;margin:2px 0 12px}.timer.low{color:var(--bad)}.scoreBig{font-size:56px;font-weight:1000;margin:2px 0}.scoreboard{display:grid;gap:10px}.row{display:grid;grid-template-columns:40px 1fr 100px;gap:10px;align-items:center;background:var(--panel2);padding:12px;border-radius:12px}.rank{font-size:20px;font-weight:900}.pts{text-align:right;font-weight:900}.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;background:var(--panel2);font-size:12px;font-weight:800}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.questionList{display:grid;gap:8px;max-height:430px;overflow:auto}.qitem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel2);padding:10px;border-radius:12px}.qmeta{min-width:0}.qmeta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qmeta small{color:var(--muted)}.dangerLink{background:none;border:0;color:#ff8c8c;font-weight:800;cursor:pointer}.progress{height:8px;background:var(--panel2);border-radius:999px;overflow:hidden}.progress>div{height:100%;background:var(--accent);width:0}.resultBanner{padding:12px;border-radius:12px;text-align:center;font-weight:900;margin-bottom:10px}.resultBanner.good{background:rgba(50,199,102,.18);color:#86f4a7}.resultBanner.partial{background:rgba(242,193,78,.16);color:#ffdc7f}.resultBanner.bad{background:rgba(255,93,93,.16);color:#ff9c9c}.answerChoices{display:grid;gap:10px;margin-top:12px}.answerChoiceBtn{padding:14px 16px;border-radius:12px;border:1px solid #343c45;background:#121820;color:#fff;font-size:16px;font-weight:800;cursor:pointer;text-align:left}.answerChoiceBtn:hover:not(:disabled){border-color:var(--brand-accent)}.answerChoiceBtn:disabled{opacity:.55;cursor:default}.answerChoiceBtn.correct{background:rgba(50,199,102,.22);border-color:#32c766;color:#86f4a7}.answerChoiceBtn.wrong{background:rgba(255,93,93,.2);border-color:#ff5d5d;color:#ff9c9c}.liveAnswerChoices{position:absolute;left:50%;bottom:max(64px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:grid;gap:8px;width:min(560px,92vw)}.liveAnswerChoices .answerChoiceBtn{background:rgba(10,14,19,.88);text-align:center}.fine{font-size:12px;color:var(--muted)}
 
 .profileGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:14px 0}
@@ -1108,11 +1108,11 @@ body.game-mode #gameImageWrap img.revealFadeImg.fadeIn,.liveFilmWrap img.revealF
 </div>
 <div>
 <h3>Place the Secondary</h3>
-<p class="muted">The secondary and the backers (corners + safeties + linebackers) are erased from the frame; the defensive line stays visible. The player places dots where the secondary and the backers should be. The back end is 8 defenders: 4 defensive backs + 4 linebackers.</p>
+<p class="muted">Everyone but the defensive linemen is erased from the frame; the linemen stay visible. The player tags where each erased defender should line up, in order, with his own position tagged last — so you see teammates' alignment and his own alignment separately. The back end is 8 defenders: 4 defensive backs + 4 linebackers. Label every marked spot with its position (LCB, FS, MIKE…) or the app cannot tell which spot is the player's own.</p>
 <ol>
 <li>Upload the sideline image under Film screenshot.</li>
 <li>Set Game to Place the Secondary.</li>
-<li>Tap the frame to mark the 8 back-end spots, then attach the erased frame.</li>
+<li>Tap the frame to mark the 8 back-end spots, label each spot with its position, then attach the erased frame.</li>
 <li>Name the play and set Question use, Status to Published, and Library to LIVE - current opponent.</li>
 <li>Save Question to Supabase, then run a test rep in Practice.</li>
 </ol>
@@ -1149,6 +1149,7 @@ body.game-mode #gameImageWrap img.revealFadeImg.fadeIn,.liveFilmWrap img.revealF
 <div class="field"><label for="qDefenderCount">How many defenders to place</label><input id="qDefenderCount" type="number" min="1" max="11" step="1" value="7" /></div>
 <div class="field"><label for="qTolerance">How close counts — smaller is stricter (0.045 is about a step)</label><input id="qTolerance" type="number" min="0.01" max="0.15" step="0.005" value="0.045" /></div>
 <p class="muted" id="placeDefenseInstructions">Tap the frame to mark where each defender in this unit stood. Tap a marked spot again to remove it. <span id="placeDefenseCounter">0 of 7 spots marked</span>.</p>
+<div class="field"><label>Position label for each marked spot — required for own-position-last tagging</label><div class="spotLabelGrid" id="spotLabelGrid"></div><p class="fine">Use the same position words as your roster (LCB, RCB, FS, SS, MIKE, WILL, SAM, NICKEL). The player tags teammates first and his own position last.</p></div>
 <div class="field"><label>Or upload an erased frame (made elsewhere)</label><input id="erasedImageInput" type="file" accept="image/*" /></div>
 </div>
 <div class="field"><label for="qHeading">Play call / heading · shown first 3 seconds</label><input id="qHeading" maxlength="160" placeholder="e.g. DICE RT · 3RD AND 6" /></div>
@@ -1394,6 +1395,7 @@ let demoOrganizationName='';
 let adminPrograms=[];
 // Place the Defense — coach marking state (per editor session).
 let coachSpots=[];
+let coachSpotLabels=[];
 let coachErasedFile=null;
 let coachErasedImg='';
 let editingErasedImagePath=null;
@@ -1803,7 +1805,7 @@ async function loadProfileStatsFromSupabase(){
   }
 }
 
-async function saveProfileResult({profileId,questionId,mode,correct,time,points,roomCode=null,gameScore=null,sessionId=null}){
+async function saveProfileResult({profileId,questionId,mode,correct,time,points,roomCode=null,gameScore=null,sessionId=null,alignment=null}){
   if(!profileId)return false;
   const status=$('cloudSaveStatus'),dot=$('cloudSaveDot'),txt=$('cloudSaveText');
   // Demo reps are never saved to the program: an admin demoing a client
@@ -1839,7 +1841,7 @@ async function saveProfileResult({profileId,questionId,mode,correct,time,points,
   }else if(qb&&qb.enabled===false&&!currentIsPigskinAdmin){
     error=new Error('This player account is deactivated.');
   }else{
-    const res=await sb.from('def_results').insert({
+    const baseRow={
       organization_id:currentOrganizationId,
       player_user_id:profileId,
       player_display_name:qb?.name||currentDisplayName(),
@@ -1852,7 +1854,21 @@ async function saveProfileResult({profileId,questionId,mode,correct,time,points,
       room_code:clean.roomCode,
       game_score:clean.gameScore,
       played_at:new Date().toISOString()
-    });
+    };
+    let res;
+    if(alignment){
+      // Additive columns (see supabase/def_results_alignment.sql). Until
+      // that SQL is applied the insert errors on the unknown columns and
+      // we retry the plain row, so live scoring never breaks.
+      res=await sb.from('def_results').insert({...baseRow,
+        own_position_correct:alignment.ownCorrect,
+        own_position_label:alignment.ownLabel||null,
+        teammates_correct:alignment.teammatesCorrect,
+        teammates_total:alignment.teammatesTotal});
+      if(res.error)res=await sb.from('def_results').insert(baseRow);
+    }else{
+      res=await sb.from('def_results').insert(baseRow);
+    }
     error=res.error;
   }
 
@@ -2047,7 +2063,7 @@ async function hydrateQuestionImages(list){
 // the unit should be. No answer choices anywhere in this app.
 const DEF_CATEGORIES=[
   {value:'place_the_front',label:'Place the Front',prompt:'Place the front — tap where each lineman and linebacker should be.'},
-  {value:'place_the_secondary',label:'Place the Secondary',prompt:'Place the secondary and the backers — tap where each defensive back and linebacker should be.'}
+  {value:'place_the_secondary',label:'Place the Secondary',prompt:'Only the linemen are left — tag where each erased defender should line up. Your own position comes last.'}
 ];
 const DEF_CATEGORY_LABELS=Object.fromEntries(DEF_CATEGORIES.map(c=>[c.value,c.label]));
 const DEF_CATEGORY_PROMPTS=Object.fromEntries(DEF_CATEGORIES.map(c=>[c.value,c.prompt]));
@@ -2088,6 +2104,62 @@ function scorePlacedDots(placed,truth,tolerance){
   });
   const correct=matches.filter(m=>m.truth).length;
   return {correct,total:spots.length,matches};
+}
+// ---- Alignment tagging: own position last (Tommy, Dec 28 2026) --------
+// Place the Secondary erases everyone but the linemen. When the coach has
+// labeled every marked spot with its position (detail.spotLabels, parallel
+// to defenderSpots), the player tags teammates in order and his OWN
+// position last, and each tag is scored against its prompted spot — so
+// teammates' alignment knowledge and his own alignment separate cleanly.
+// Unlabeled legacy questions keep the greedy any-spot scoring above; the
+// app never guesses which unlabeled spot is the player's own.
+function normalizePosition(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+const POSITION_GROUPS={CB:['CB','LCB','RCB','CORNER','CORNERBACK','NICKEL','NB'],S:['S','FS','SS','SAFETY','FREESAFETY','STRONGS AFETY'.replace(' ','')],LB:['LB','ILB','OLB','MLB','MIKE','WILL','SAM','LINEBACKER','MAC','JACK'],DL:['DL','DE','DT','NT','NOSE','END','TACKLE']};
+function positionMatchesOwn(label,playerPosition){
+  const a=normalizePosition(label),b=normalizePosition(playerPosition);
+  if(!a||!b)return false;
+  if(a===b)return true;
+  // Exact side/role labels (LCB vs CB roster) match their group; two
+  // distinct exact labels (LCB vs RCB) do not match each other.
+  const GENERIC=['CB','S','LB','DL','CORNER','SAFETY','LINEBACKER'];
+  for(const group of Object.values(POSITION_GROUPS)){
+    if(group.includes(a)&&group.includes(b)&&(GENERIC.includes(a)||GENERIC.includes(b)))return true;
+  }
+  return false;
+}
+function alignmentPlan(q,playerPosition){
+  if(!q||q.category!=='place_the_secondary')return null;
+  const spots=Array.isArray(q.defenderSpots)?q.defenderSpots:[];
+  const labels=Array.isArray(q.spotLabels)?q.spotLabels.map(v=>String(v||'').trim().toUpperCase()):[];
+  if(!spots.length||labels.length<spots.length||labels.slice(0,spots.length).some(v=>!v))return null;
+  const ownIndices=spots.map((_,i)=>i).filter(i=>positionMatchesOwn(labels[i],playerPosition));
+  const order=[...spots.map((_,i)=>i).filter(i=>!ownIndices.includes(i)),...ownIndices];
+  return {labels:labels.slice(0,spots.length),order,ownIndices,playerPosition:String(playerPosition||'').trim().toUpperCase()};
+}
+function scoreAlignmentTags(placed,q,playerPosition){
+  const plan=alignmentPlan(q,playerPosition);
+  if(!plan)return null;
+  const tol=Math.max(0,Number(q.tolerance)||PLACE_DEFENSE_DEFAULT_TOLERANCE);
+  const matches=(Array.isArray(placed)?placed:[]).map((p,i)=>{
+    const truthIndex=plan.order[i];
+    const truth=truthIndex==null?null:q.defenderSpots[truthIndex];
+    const hit=!!truth&&Math.hypot(p.x-truth.x,p.y-truth.y)<=tol+1e-9;
+    return {placed:p,truth:hit?truth:null,truthIndex:hit?truthIndex:-1,promptIndex:truthIndex,label:truthIndex==null?'':plan.labels[truthIndex],own:plan.ownIndices.includes(truthIndex)};
+  });
+  const correct=matches.filter(m=>m.truth).length;
+  const ownMatches=matches.filter(m=>m.own);
+  const mateMatches=matches.filter(m=>!m.own);
+  return {correct,total:q.defenderSpots.length,matches,alignment:true,
+    teammatesCorrect:mateMatches.filter(m=>m.truth).length,teammatesTotal:mateMatches.length,
+    ownTotal:ownMatches.length,ownCorrectCount:ownMatches.filter(m=>m.truth).length,
+    ownCorrect:ownMatches.length?ownMatches.every(m=>m.truth):null,
+    ownLabel:ownMatches.length?ownMatches.map(m=>m.label).join('/'):(plan.playerPosition||'')};
+}
+function alignmentResultText(score){
+  if(!score?.alignment)return '';
+  const own=score.ownCorrect==null?`your position (${score.ownLabel||'not on this snap'}) was not tagged`
+    :score.ownCorrect?`YOUR alignment (${score.ownLabel}) — RIGHT`:`YOUR alignment (${score.ownLabel}) — MISSED`;
+  return `Teammates ${score.teammatesCorrect} of ${score.teammatesTotal} · ${own}`;
 }
 // ---- Tap-to-erase (coach tool) ----
 // A tap paints the field back over one defender by sampling the turf
@@ -2356,6 +2428,7 @@ function rowToQuestion(r){
   const rawErased=d.erasedImagePath||'';
   const erasedImagePath=!isHttpUrl(rawErased)&&rawErased?rawErased:null;
   const defenderSpots=Array.isArray(d.defenderSpots)?d.defenderSpots.filter(s=>s&&Number.isFinite(+s.x)&&Number.isFinite(+s.y)).map(s=>({x:Math.max(0,Math.min(1,+s.x)),y:Math.max(0,Math.min(1,+s.y))})):[];
+  const spotLabels=(Array.isArray(d.spotLabels)?d.spotLabels:defenderSpots.map(s=>s.label||'')).map(v=>String(v||'').trim().toUpperCase());
   const defenderCount=Number.isFinite(+d.defenderCount)&&+d.defenderCount>=1?Math.round(+d.defenderCount):placeDefaultCount(category);
   const tolerance=Number.isFinite(+d.tolerance)&&+d.tolerance>0?+d.tolerance:PLACE_DEFENSE_DEFAULT_TOLERANCE;
   return {
@@ -2371,6 +2444,7 @@ function rowToQuestion(r){
     erasedImage:isHttpUrl(rawErased)?rawErased:'',
     erasedImagePath,
     defenderSpots,
+    spotLabels,
     defenderCount,
     tolerance,
     opponent:r.opponent||d.opponent||'',
@@ -2602,7 +2676,7 @@ $('snapCount').addEventListener('change',()=>{$('startSnapLabel').textContent=$(
 const PRACTICE_SECTION_DESCRIPTIONS={
   all:'Two dot-placement games. Each snap shows the frame with one unit erased — study the formation, then tap where each defender in that unit should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back. Points are pure placement accuracy — no time penalty.',
   place_the_front:'Place the Front — the defensive line and linebackers are erased from the still. Read the play call for 3 seconds, study the formation for 3 seconds, then place all 7 dots where the front should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back.',
-  place_the_secondary:'Place the Secondary — the defensive backs and the linebackers are erased from the still. Read the play call for 3 seconds, study the formation for 3 seconds, then place all 8 dots where the secondary and the backers should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back.'
+  place_the_secondary:'Place the Secondary — everyone but the linemen is erased from the still. Tag where each erased defender should line up, teammates first and your own position last. Your teammates score and your own alignment score are called out separately, and the reveal shows the original frame with the defenders back.'
 };
 function updatePracticeSection(){
   const section=$('practiceSection').value;
@@ -2632,7 +2706,7 @@ function syncPlaceDefensePanel(){
   $('placeDefensePanel').classList.remove('hidden');
   $('eraseStageCard').classList.remove('hidden');
   const count=placeDefenseCount();
-  if(coachSpots.length>count)coachSpots=coachSpots.slice(0,count);
+  if(coachSpots.length>count){coachSpots=coachSpots.slice(0,count);coachSpotLabels=coachSpotLabels.slice(0,count)}
   $('placeDefenseCounter').textContent=`${coachSpots.length} of ${count} spots marked`;
   syncPlaceDefenseSave();
 }
@@ -2640,11 +2714,17 @@ function syncPlaceDefenseSave(){
   const count=placeDefenseCount();
   $('saveQuestion').disabled=!coachImg||coachSpots.length!==count||count<1;
 }
+function renderSpotLabelInputs(){
+  const grid=$('spotLabelGrid');if(!grid)return;
+  grid.innerHTML=coachSpots.length?coachSpots.map((s,i)=>`<label>Spot ${i+1}<input data-spot-label="${i}" maxlength="12" placeholder="LCB / FS / MIKE" value="${escapeHtml(coachSpotLabels[i]||'')}"></label>`).join(''):'<p class="fine">Mark spots on the frame, then label each one.</p>';
+  grid.querySelectorAll('[data-spot-label]').forEach(inp=>inp.oninput=()=>{coachSpotLabels[+inp.dataset.spotLabel]=inp.value.trim().toUpperCase()});
+}
 function renderCoachSpots(){
   const w=$('coachImageWrap');
   w.querySelectorAll('.marker').forEach(m=>m.remove());
   if(!coachImg)return;
-  coachSpots.forEach((s,i)=>addMarker(w,s,String(i+1),'target'));
+  coachSpots.forEach((s,i)=>addMarker(w,s,coachSpotLabels[i]||String(i+1),'target'));
+  renderSpotLabelInputs();
   renderEraseGhosts();
 }
 $('qCategory').onchange=()=>{$('qDefenderCount').value=placeDefaultCount($('qCategory').value);updateReadEditor()};
@@ -2660,7 +2740,7 @@ $('imageInput').addEventListener('change',e=>{
   // A new screenshot makes old defender spots and the old erased frame
   // wrong, so the play starts its marking over.
   if(coachSpots.length||coachErasedImg){
-    coachSpots=[];coachErasedFile=null;coachErasedImg='';editingErasedImagePath=null;
+    coachSpots=[];coachSpotLabels=[];coachErasedFile=null;coachErasedImg='';editingErasedImagePath=null;
     $('erasedImageInput').value='';clearEraseCanvas();
     $('saveMessage').textContent='Screenshot changed — mark the defender spots again and erase the unit again.';
   }
@@ -2682,8 +2762,8 @@ $('coachImageWrap').addEventListener('click',e=>{
     const d=Math.hypot(dx,dy);
     if(d<hitD){hitD=d;hit=i}
   });
-  if(hit>=0&&hitD<=28){coachSpots.splice(hit,1)}
-  else if(coachSpots.length<placeDefenseCount()){coachSpots.push({x,y})}
+  if(hit>=0&&hitD<=28){coachSpots.splice(hit,1);coachSpotLabels.splice(hit,1)}
+  else if(coachSpots.length<placeDefenseCount()){coachSpots.push({x,y});coachSpotLabels.push('')}
   renderCoachSpots();
   syncPlaceDefensePanel();
 });
@@ -2769,7 +2849,7 @@ function renderCoachImage(){
 function addMarker(w,m,label,cls){const d=document.createElement('div');d.className=`marker ${cls}`;d.style.left=(m.x*100)+'%';d.style.top=(m.y*100)+'%';d.textContent=label;w.appendChild(d)}
 function resetQuestionEditor(){
   editingQuestionId=null;editingOriginalImagePath=null;editingOriginalImageUrl='';editingErasedImagePath=null;
-  coachSpots=[];coachErasedFile=null;coachErasedImg='';
+  coachSpots=[];coachSpotLabels=[];coachErasedFile=null;coachErasedImg='';
   $('qDefenderCount').value=placeDefaultCount($('qCategory').value);$('qTolerance').value=PLACE_DEFENSE_DEFAULT_TOLERANCE;
   $('erasedImageInput').value='';clearEraseCanvas();
   $('qCategory').value='place_the_front';$('qDefenderCount').value=placeDefaultCount($('qCategory').value);$('qHeading').value='';updateReadEditor();
@@ -2784,6 +2864,7 @@ function editQuestion(q){
   editingQuestionId=q.id;editingOriginalImagePath=q.imagePath;editingOriginalImageUrl=q.image||'';
   editingErasedImagePath=q.erasedImagePath||null;
   coachSpots=Array.isArray(q.defenderSpots)?q.defenderSpots.map(s=>({x:s.x,y:s.y})):[];
+  coachSpotLabels=Array.isArray(q.spotLabels)?q.spotLabels.slice(0,coachSpots.length):[];
   coachErasedFile=null;coachErasedImg=q.erasedImage||'';
   $('qDefenderCount').value=q.defenderCount||placeDefaultCount(q.category);
   $('qTolerance').value=q.tolerance||PLACE_DEFENSE_DEFAULT_TOLERANCE;
@@ -2849,6 +2930,7 @@ $('saveQuestion').onclick=async()=>{
       imagePath
     };
     detail.defenderSpots=coachSpots.map(s=>({x:+s.x.toFixed(4),y:+s.y.toFixed(4)}));
+    detail.spotLabels=coachSpots.map((s,i)=>String(coachSpotLabels[i]||'').trim().toUpperCase());
     detail.defenderCount=placeDefenseCount();
     detail.tolerance=placeDefenseTolerance();
     detail.erasedImagePath=erasedImagePath||null;
@@ -3524,6 +3606,7 @@ function loadSnap(){
   hideLookOverlay('lookCountdown');
   showSnapIntro('practiceSnapIntro',q,false);
   game.placedDots=[];game.selectedDot=-1;
+  game.alignmentPlan=alignmentPlan(q,(profileById(selectedPracticeDEF)||sessionDEF())?.position);
   $('answerChoices').innerHTML='';$('answerChoices').classList.add('hidden');
   $('placementPanel').classList.remove('hidden');
 
@@ -3584,17 +3667,21 @@ function loadSnap(){
 // One tap, one answer: the player picks from the question's choices.
 // Buttons stay disabled until the answer phase so the LOOK still matters.
 // ---- Place the Front / Place the Secondary — dot placement (practice + live share these) ----
-function renderPlacedDots(w,dots,selected){
+function renderPlacedDots(w,dots,selected,plan=null){
   if(!w)return;
   w.querySelectorAll('.marker').forEach(m=>m.remove());
-  (dots||[]).forEach((d,i)=>addMarker(w,d,String(i+1),i===selected?'target':'pick'));
+  (dots||[]).forEach((d,i)=>{
+    const label=plan?plan.labels[plan.order[i]]:String(i+1);
+    const own=plan&&plan.ownIndices.includes(plan.order[i]);
+    addMarker(w,d,label,(i===selected?'target':'pick')+(own?' own':''));
+  });
 }
 function renderPlacementResults(w,q,score){
   if(!w||!q||!score)return;
   w.querySelectorAll('.marker').forEach(m=>m.remove());
   const hitTruth=new Set(score.matches.filter(m=>m.truth).map(m=>m.truthIndex));
-  (q.defenderSpots||[]).forEach((t,i)=>{if(!hitTruth.has(i))addMarker(w,t,String(i+1),'target')});
-  score.matches.forEach((m,i)=>addMarker(w,m.placed,String(i+1),m.truth?'correct':'wrong'));
+  (q.defenderSpots||[]).forEach((t,i)=>{if(!hitTruth.has(i))addMarker(w,t,(q.spotLabels&&q.spotLabels[i])||String(i+1),'target')});
+  score.matches.forEach((m,i)=>addMarker(w,m.placed,m.label||String(i+1),(m.truth?'correct':'wrong')+(m.own?' own':'')));
 }
 // The reveal: results render on the ORIGINAL frame, defenders back, so the
 // player sees his dots against the real bodies. showErased flips to the
@@ -3672,12 +3759,15 @@ function syncPlacementPanel(){
   if(!q||!isPlaceGame(q.category))return;
   const placed=(game.placedDots||[]).length;
   $('placementCounter').textContent=`${placed} of ${q.defenderCount} placed`;
+  const plan=game.alignmentPlan;
   $('placementHint').textContent=placed<q.defenderCount
-    ?`Place ${q.defenderCount-placed} more dot${q.defenderCount-placed===1?'':'s'} to submit.`
-    :'All dots placed — submit when ready.';
+    ?(plan?`Tag ${placed+1} of ${q.defenderCount}: ${plan.labels[plan.order[placed]]}${plan.ownIndices.includes(plan.order[placed])?' — YOUR position, last':''}. Tap where he lines up.`
+      :`Place ${q.defenderCount-placed} more dot${q.defenderCount-placed===1?'':'s'} to submit.`)
+    :'All tagged — submit when ready.';
   $('submitDots').disabled=game.done||game.phase!=='answer'||placed!==q.defenderCount;
   $('clearDots').disabled=game.done||game.phase!=='answer'||placed===0;
-  $('removeDot').disabled=game.done||game.phase!=='answer'||game.selectedDot<0;
+  $('removeDot').disabled=game.done||game.phase!=='answer'||(game.alignmentPlan?placed===0:game.selectedDot<0);
+  $('removeDot').textContent=game.alignmentPlan?'Undo Last Tag':'Remove Selected';
 }
 
 $('gameImageWrap').addEventListener('mousedown',e=>e.preventDefault());
@@ -3685,6 +3775,15 @@ $('gameImageWrap').addEventListener('dragstart',e=>e.preventDefault());
 $('gameImageWrap').addEventListener('click',e=>{
   const q=game.items&&game.items[game.index];
   if(!q||!isPlaceGame(q.category)||game.done||game.phase!=='answer')return;
+  if(game.alignmentPlan){
+    // Ordered tagging: each tap is the next prompted position, own last.
+    if((game.placedDots||[]).length>=q.defenderCount)return;
+    const r=$('gameImageWrap').getBoundingClientRect();
+    game.placedDots=[...(game.placedDots||[]),{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}];
+    game.selectedDot=-1;
+    renderPlacedDots($('gameImageWrap'),game.placedDots,-1,game.alignmentPlan);
+    syncPlacementPanel();return;
+  }
   const res=placementTap(game.placedDots||[],game.selectedDot==null?-1:game.selectedDot,$('gameImageWrap'),e,q.defenderCount);
   if(!res.changed)return;
   game.placedDots=res.dots;game.selectedDot=res.selected;
@@ -3706,9 +3805,11 @@ $('clearDots').onclick=()=>{
 };
 $('removeDot').onclick=()=>{
   const q=game.items&&game.items[game.index];
-  if(!q||!isPlaceGame(q.category)||game.done||game.phase!=='answer'||game.selectedDot<0)return;
-  game.placedDots.splice(game.selectedDot,1);game.selectedDot=-1;
-  renderPlacedDots($('gameImageWrap'),game.placedDots,-1);
+  if(!q||!isPlaceGame(q.category)||game.done||game.phase!=='answer')return;
+  if(!game.alignmentPlan&&game.selectedDot<0)return;
+  if(game.alignmentPlan){game.placedDots.pop()}else{game.placedDots.splice(game.selectedDot,1)}
+  game.selectedDot=-1;
+  renderPlacedDots($('gameImageWrap'),game.placedDots,-1,game.alignmentPlan);
   syncPlacementPanel();
 };
 
@@ -3724,16 +3825,16 @@ function finishSnap(){
   let points=0,result='';
   const w=$('gameImageWrap');
   // No time decay in v1: points are pure placement accuracy.
-  const score=scorePlacedDots(game.placedDots||[],q.defenderSpots,q.tolerance);
+  const score=scoreAlignmentTags(game.placedDots||[],q,(profileById(selectedPracticeDEF)||sessionDEF())?.position)||scorePlacedDots(game.placedDots||[],q.defenderSpots,q.tolerance);
   const correctFrac=score.total?score.correct/score.total:0;
   points=Math.round(1000*correctFrac);
   game.both+=correctFrac;
   if(score.correct===score.total&&score.total>0){game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak)}
   else game.streak=0;
-  result=score.correct===score.total?`${score.correct} of ${score.total} right`:`${score.correct} of ${score.total} right — ${score.total-score.correct} missed`;
+  result=score.alignment?`${score.correct} of ${score.total} right · ${alignmentResultText(score)}`:(score.correct===score.total?`${score.correct} of ${score.total} right`:`${score.correct} of ${score.total} right — ${score.total-score.correct} missed`);
   game.score+=points;game.lastPoints=points;game.lastResult=result;game.lastTime=answerElapsed;
   game.lastQuestion=q;game.lastScore=score;game.resultsShowErased=false;
-  saveProfileResult({profileId:selectedPracticeDEF,questionId:q.id,mode:'practice',correct:correctFrac,time:answerElapsed,points,gameScore:game.score});
+  saveProfileResult({profileId:selectedPracticeDEF,questionId:q.id,mode:'practice',correct:correctFrac,time:answerElapsed,points,gameScore:game.score,alignment:score.alignment?score:null});
   // Reveal: defenders reappear — results render on the original frame.
   renderRevealFrame(w,q,score,false);
   syncPlacementPanel();
@@ -3846,7 +3947,7 @@ $('hostNext').onclick=async()=>{
   await hostBroadcast('start-snap',{
     index:liveRoom.index,total:liveRoom.items.length,roundToken:liveRoom.roundToken,
     startsAt,lookStartsAt,answerStartsAt,endsAt,
-    question:{id:q.id,name:q.name,image:q.erasedImage||q.image,originalImage:q.image,category:q.category,heading:q.heading,opponent:q.opponent||'',defenderSpots:q.defenderSpots||[],defenderCount:q.defenderCount||placeDefaultCount(q.category),tolerance:q.tolerance||PLACE_DEFENSE_DEFAULT_TOLERANCE}
+    question:{id:q.id,name:q.name,image:q.erasedImage||q.image,originalImage:q.image,category:q.category,heading:q.heading,opponent:q.opponent||'',defenderSpots:q.defenderSpots||[],spotLabels:q.spotLabels||[],defenderCount:q.defenderCount||placeDefaultCount(q.category),tolerance:q.tolerance||PLACE_DEFENSE_DEFAULT_TOLERANCE}
   });
 
   if(liveRoundTimer)clearInterval(liveRoundTimer);
@@ -3897,7 +3998,8 @@ function startLivePlayerSnap(msg){
     answerStartsAt:+msg.answerStartsAt||(+msg.startsAt+(PLAY_CALL_SECONDS+LOOK_SECONDS)*1000),
     endsAt:+msg.endsAt||(+msg.startsAt+TOTAL_TIMED_SECONDS*1000),
     pick:null,locked:false,correct:0,points:0,elapsed:ANSWER_SECONDS,phase:'intro',
-    placedDots:[],selectedDot:-1,placedScore:null
+    placedDots:[],selectedDot:-1,placedScore:null,
+    alignmentPlan:alignmentPlan(q,profileById(livePlayer.profileId)?.position)
   };
   $('liveJoinLabel').textContent=q.name;
   $('livePlayerGame').dataset.direction='right';
@@ -3937,13 +4039,13 @@ function syncLivePlacementPanel(){
   const count=st.question.defenderCount||placeDefaultCount(st.question.category);
   const placed=(st.placedDots||[]).length;
   const counter=$('livePlacementCounter');
-  if(counter)counter.textContent=`${placed} of ${count} placed`;
+  if(counter)counter.textContent=st.alignmentPlan&&placed<count?`Tag ${placed+1} of ${count}: ${st.alignmentPlan.labels[st.alignmentPlan.order[placed]]}${st.alignmentPlan.ownIndices.includes(st.alignmentPlan.order[placed])?' — YOURS, last':''}`:`${placed} of ${count} placed`;
   const submit=$('liveSubmitDots');
   if(submit)submit.disabled=st.locked||st.phase!=='answer'||placed!==count;
   const clear=$('liveClearDots');
   if(clear)clear.disabled=st.locked||st.phase!=='answer'||placed===0;
   const remove=$('liveRemoveDot');
-  if(remove)remove.disabled=st.locked||st.phase!=='answer'||st.selectedDot<0;
+  if(remove){remove.disabled=st.locked||st.phase!=='answer'||(st.alignmentPlan?placed===0:st.selectedDot<0);remove.textContent=st.alignmentPlan?'Undo Last Tag':'Remove Selected'}
 }
 function renderLiveAnswerChoices(q){
   const container=$('liveAnswerChoices');if(!container)return;
@@ -3963,13 +4065,19 @@ function renderLiveAnswerChoices(q){
   container.appendChild(clear);
   const remove=document.createElement('button');
   remove.type='button';remove.id='liveRemoveDot';remove.className='answerChoiceBtn';remove.textContent='Remove Selected';remove.disabled=true;
-  remove.onclick=()=>{const st=livePlayerState;if(!st||st.locked||st.phase!=='answer'||st.selectedDot<0)return;st.placedDots.splice(st.selectedDot,1);st.selectedDot=-1;renderPlacedDots($('liveJoinImage'),st.placedDots,-1);syncLivePlacementPanel();};
+  remove.onclick=()=>{const st=livePlayerState;if(!st||st.locked||st.phase!=='answer')return;if(st.alignmentPlan)st.placedDots.pop();else{if(st.selectedDot<0)return;st.placedDots.splice(st.selectedDot,1)}st.selectedDot=-1;renderPlacedDots($('liveJoinImage'),st.placedDots,-1,st.alignmentPlan);syncLivePlacementPanel();};
   container.appendChild(remove);
 }
 $('liveJoinImage').addEventListener('click',e=>{
   const st=livePlayerState;
   if(!st||st.locked||st.phase!=='answer'||!isPlaceGame(st.question?.category))return;
   const count=st.question.defenderCount||placeDefaultCount(st.question.category);
+  if(st.alignmentPlan){
+    if((st.placedDots||[]).length>=count)return;
+    const r=$('liveJoinImage').getBoundingClientRect();
+    st.placedDots=[...(st.placedDots||[]),{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}];
+    st.selectedDot=-1;renderPlacedDots($('liveJoinImage'),st.placedDots,-1,st.alignmentPlan);syncLivePlacementPanel();return;
+  }
   const res=placementTap(st.placedDots||[],st.selectedDot==null?-1:st.selectedDot,$('liveJoinImage'),e,count);
   if(!res.changed)return;
   st.placedDots=res.dots;st.selectedDot=res.selected;
@@ -3984,7 +4092,7 @@ async function lockLivePlayerAnswer(){
   $('liveJoinTimer').textContent='LOCK';
   showDecisionHeading($('liveJoinImage'),st.question,1.5);
   const count=st.question.defenderCount||placeDefaultCount(st.question.category);
-  const score=scorePlacedDots(st.placedDots||[],st.question.defenderSpots,st.question.tolerance);
+  const score=scoreAlignmentTags(st.placedDots||[],st.question,profileById(livePlayer.profileId)?.position)||scorePlacedDots(st.placedDots||[],st.question.defenderSpots,st.question.tolerance);
   st.placedScore=score;
   st.correct=score.total?score.correct/score.total:0;
   st.points=Math.round(1000*st.correct);
@@ -3992,7 +4100,7 @@ async function lockLivePlayerAnswer(){
   syncLivePlacementPanel();
   $('liveLockedOverlay').classList.remove('hidden');
   await Promise.all([
-    saveProfileResult({profileId:livePlayer.profileId,questionId:st.question.id,mode:'live',correct:st.correct,time:st.elapsed,points:st.points,roomCode:livePlayer.room,sessionId:livePlayer.sessionId})
+    saveProfileResult({profileId:livePlayer.profileId,questionId:st.question.id,mode:'live',correct:st.correct,time:st.elapsed,points:st.points,roomCode:livePlayer.room,sessionId:livePlayer.sessionId,alignment:score.alignment?score:null})
   ]);
 }
 function revealLivePlayerSnap(msg){
@@ -4005,7 +4113,7 @@ function revealLivePlayerSnap(msg){
   // Reveal: defenders reappear on the original frame, dots against the
   // real bodies. The toggle flips back to the erased frame for comparison.
   renderRevealFrame(w,s.question,score,false);
-  const txt=`${score.correct} OF ${score.total} RIGHT`;
+  const txt=score.alignment?`${score.correct} OF ${score.total} RIGHT · ${alignmentResultText(score)}`:`${score.correct} OF ${score.total} RIGHT`;
   $('liveRevealOverlay').innerHTML=`<strong>${txt}</strong><span>+${s.points}</span><button class="btn" id="liveRevealToggle" type="button">Show erased frame</button>`;
   $('liveRevealOverlay').classList.remove('hidden');
   $('liveRevealToggle').onclick=()=>{

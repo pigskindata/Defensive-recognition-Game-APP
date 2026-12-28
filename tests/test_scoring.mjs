@@ -30,6 +30,12 @@ const code =
   extractConst(html, 'ERASE_UNDO_MAX') + '\n' +
   extractConst(html, 'ERASE_GRAIN_CHANCE') + '\n' +
   extractFunction(html, 'scorePlacedDots') + '\n' +
+  extractFunction(html, 'normalizePosition') + '\n' +
+  extractConst(html, 'POSITION_GROUPS') + '\n' +
+  extractFunction(html, 'positionMatchesOwn') + '\n' +
+  extractFunction(html, 'alignmentPlan') + '\n' +
+  extractFunction(html, 'scoreAlignmentTags') + '\n' +
+  extractFunction(html, 'alignmentResultText') + '\n' +
   extractFunction(html, 'placementTap') + '\n' +
   extractFunction(html, 'eraseDiscRadius') + '\n' +
   extractFunction(html, 'eraseIsTurf') + '\n' +
@@ -43,9 +49,12 @@ const code =
   extractFunction(html, 'eraseStackPush') + '\n' +
   extractFunction(html, 'eraseStackPop') + '\n' +
   extractFunction(html, 'revealFrameSrc') + '\n' +
-  '\n;globalThis.__scorePlacedDots = scorePlacedDots; globalThis.__placementTap = placementTap; globalThis.__eraseDiscRadius = eraseDiscRadius; globalThis.__eraseIsTurf = eraseIsTurf; globalThis.__eraseIsWhite = eraseIsWhite; globalThis.__eraseRingAverage = eraseRingAverage; globalThis.__eraseLineAngle = eraseLineAngle; globalThis.__eraseAngularProfile = eraseAngularProfile; globalThis.__eraseProfileColor = eraseProfileColor; globalThis.__eraseProfileGrid = eraseProfileGrid; globalThis.__eraseGridColor = eraseGridColor; globalThis.__eraseStackPush = eraseStackPush; globalThis.__eraseStackPop = eraseStackPop; globalThis.__revealFrameSrc = revealFrameSrc;\n';
+  '\n;globalThis.__scorePlacedDots = scorePlacedDots; globalThis.__alignmentPlan = alignmentPlan; globalThis.__scoreAlignmentTags = scoreAlignmentTags; globalThis.__alignmentResultText = alignmentResultText; globalThis.__placementTap = placementTap; globalThis.__eraseDiscRadius = eraseDiscRadius; globalThis.__eraseIsTurf = eraseIsTurf; globalThis.__eraseIsWhite = eraseIsWhite; globalThis.__eraseRingAverage = eraseRingAverage; globalThis.__eraseLineAngle = eraseLineAngle; globalThis.__eraseAngularProfile = eraseAngularProfile; globalThis.__eraseProfileColor = eraseProfileColor; globalThis.__eraseProfileGrid = eraseProfileGrid; globalThis.__eraseGridColor = eraseGridColor; globalThis.__eraseStackPush = eraseStackPush; globalThis.__eraseStackPop = eraseStackPop; globalThis.__revealFrameSrc = revealFrameSrc;\n';
 (0, eval)(code);
 const scorePlacedDots = globalThis.__scorePlacedDots;
+const alignmentPlan = globalThis.__alignmentPlan;
+const scoreAlignmentTags = globalThis.__scoreAlignmentTags;
+const alignmentResultText = globalThis.__alignmentResultText;
 const placementTap = globalThis.__placementTap;
 const eraseDiscRadius = globalThis.__eraseDiscRadius;
 const eraseIsTurf = globalThis.__eraseIsTurf;
@@ -238,5 +247,24 @@ console.log('revealFrameSrc');
   check('no erased frame falls back to original', revealFrameSrc(bare, true) === 'orig.jpg' && revealFrameSrc(bare, false) === 'orig.jpg');
 }
 
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+
+console.log('alignment tagging (own position last)');
+{
+  const q={category:'place_the_secondary',tolerance:0.045,
+    defenderSpots:[{x:.1,y:.2},{x:.3,y:.3},{x:.5,y:.25},{x:.9,y:.2}],
+    spotLabels:['LCB','MIKE','FS','RCB']};
+  const plan=alignmentPlan(q,'CB');
+  check('own spots ordered last', JSON.stringify(plan.order)==='[1,2,0,3]', JSON.stringify(plan.order));
+  // Tag teammates right, both corners wrong.
+  const placed=[{x:.3,y:.3},{x:.5,y:.25},{x:.5,y:.6},{x:.5,y:.6}];
+  const sc=scoreAlignmentTags(placed,q,'CB');
+  check('teammates separated', sc.teammatesCorrect===2&&sc.teammatesTotal===2);
+  check('own missed flagged', sc.ownCorrect===false&&sc.ownTotal===2);
+  check('result text calls out own', alignmentResultText(sc).includes('YOUR alignment'));
+  const perfect=scoreAlignmentTags([{x:.3,y:.3},{x:.5,y:.25},{x:.9,y:.2},{x:.1,y:.2}],q,'LCB');
+  check('exact side label own last single', perfect.ownTotal===1&&perfect.ownCorrect===true&&perfect.correct===4);
+  check('unlabeled legacy returns null', scoreAlignmentTags(placed,{...q,spotLabels:['','','','']},'CB')===null);
+  check('front mode untouched', alignmentPlan({...q,category:'place_the_front'},'CB')===null);
+}
+console.log(`\n${pass} passed, ${fail} failed (incl. alignment)`);
+if (fail) process.exit(1);
