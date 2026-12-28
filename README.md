@@ -1,4 +1,4 @@
-# Defensive Recognition Game — Pigskin Data
+# Defensive Vision — Pigskin Data
 
 Its own standalone app, built exactly like the QB and OL recognition
 apps. Launch games: **Place the Secondary** and **Place the Front**.

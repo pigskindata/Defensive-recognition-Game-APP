@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#0B1F3A" />
-<title>Defensive Identification | Pigskin Data</title>
+<title>Defensive Vision | Pigskin Data</title>
 <style>
 :root{
   --bg:#0d0f12;--panel:#171a1f;--panel2:#20242b;--text:#f5f7fa;--muted:#9aa4b2;
@@ -1010,9 +1010,9 @@ body.game-mode #gameImageWrap img.revealFadeImg.fadeIn,.liveFilmWrap img.revealF
           <div class="programLogoFallback" id="brandLogoFallback"><img class="pigskinLogoImage" data-pigskin-logo alt="Pigskin Data" /></div>
         </div>
         <div class="brandWords">
-          <div class="brandTitle">Defensive Identification</div>
+          <div class="brandTitle">Defensive Vision</div>
           <div class="brandSub" id="brandSub">Pigskin Data</div>
-          <div class="brandDivision" id="brandDivision">Defensive Identification</div>
+          <div class="brandDivision" id="brandDivision">Defensive Vision</div>
         </div>
       </div>
     </div>
@@ -1266,7 +1266,7 @@ body.game-mode #gameImageWrap img.revealFadeImg.fadeIn,.liveFilmWrap img.revealF
   <section id="profilesView" class="hidden">
     <div class="card">
       <div class="heroTitle">Defense</div>
-      <h1 style="margin-top:6px">Defensive Identification Profiles</h1>
+      <h1 style="margin-top:6px">Defensive Vision Profiles</h1>
       <p class="muted">Each defender has one identity across take-home practice and live defensive-room games. Recognition results build into the profile over time.</p>
       <div class="profileGrid" id="profilesGrid"></div><div class="profileCloudNote">Cloud stats · all devices</div>
     </div>
@@ -1276,7 +1276,7 @@ body.game-mode #gameImageWrap img.revealFadeImg.fadeIn,.liveFilmWrap img.revealF
 <section id="playView">
     <div id="startScreen" class="card">
       <div class="practiceHero">
-        <div class="practiceEyebrow">Practice Mode · Defensive Recognition</div>
+        <div class="practiceEyebrow">Practice Mode · Defensive Vision</div>
         <h1 id="practiceSectionTitle">Take-Home Practice</h1><div class="field"><label for="practiceSection">Training section</label><select id="practiceSection"><option value="all" selected>All Games</option><option value="place_the_front">Place the Front</option><option value="place_the_secondary">Place the Secondary</option></select></div>
         <p class="muted" id="practiceSectionDesc">Two dot-placement games. Each snap shows the frame with one unit erased — study the formation, then tap where each defender in that unit should be. Your dots are scored against the spots your coach marked, and the reveal shows the original frame with the defenders back. Points are pure placement accuracy — no time penalty.</p>
       </div>
@@ -1304,7 +1304,7 @@ body.game-mode #gameImageWrap img.revealFadeImg.fadeIn,.liveFilmWrap img.revealF
     <div id="gameScreen" class="hidden">
       <div class="grid">
         <div class="card">
-          <div class="gameBrandStrip"><img class="gameLogoImage" data-pigskin-logo alt="Pigskin Data" /><span>Defensive Identification</span></div>
+          <div class="gameBrandStrip"><img class="gameLogoImage" data-pigskin-logo alt="Pigskin Data" /><span>Defensive Vision</span></div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><strong id="playLabel"></strong><span class="pill" id="pickStatus">Select your answer</span></div>
           <div class="progress"><div id="progressBar"></div></div>
           <div class="timer" id="timer">LOOK 3.0</div>
@@ -1429,7 +1429,7 @@ const initials=org?.name?initialsFor(org.name):'PD';
 document.querySelectorAll('[data-brand-initials]').forEach(el=>{el.textContent=initials});
 const sub=$('brandSub'),division=$('brandDivision'),shell=$('brandLogoShell'),img=$('brandLogoImage'),fallback=$('brandLogoFallback');
 if(sub)sub.textContent=org?.name||'Pigskin Data';
-if(division)division.textContent=org?.name?'Pigskin Data · Defensive Identification':'Defensive Identification';
+if(division)division.textContent=org?.name?'Pigskin Data · Defensive Vision':'Defensive Vision';
 if(shell)shell.setAttribute('aria-label',org?.name?org.name+' logo':'Pigskin Data');
 if(img&&fallback){
 if(typeof org?.brand_logo_data==='string'&&org.brand_logo_data.length<=60000&&/^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+={0,2}$/.test(org.brand_logo_data)){img.src=org.brand_logo_data;img.classList.remove('hidden');fallback.classList.add('hidden');document.querySelectorAll('.gameLogoImage').forEach(g=>{g.src=org.brand_logo_data});return}
