@@ -945,6 +945,15 @@ body.game-mode #gameImageWrap img.revealFadeImg.fadeIn,.liveFilmWrap img.revealF
 .helmetPlateName span{display:block;white-space:nowrap}.helmetPlateName.long{font-size:7.6cqw}.helmetPlateRule{display:block;width:34%;height:3px;margin-top:2.2cqw;background:linear-gradient(90deg,var(--brand-accent),transparent)}
 .helmetPlateNum{flex:none;color:var(--brand-accent);font:italic 1000 15cqw/0.9 Arial,Helvetica,sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.55),0 8px 22px rgba(0,0,0,.85)}
 </style>
+
+<style>
+.dualAngle{display:grid!important;grid-template-rows:32% 68%!important}
+.dualAngle>img{width:100%!important;height:100%!important;object-fit:fill!important;display:block}
+.angleLabel{position:absolute;left:10px;z-index:15;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;font-weight:900;letter-spacing:.08em;pointer-events:none}
+.angleLabel.wide{top:8px}.angleLabel.endzone{top:calc(32% + 8px)}
+.dualAngle .revealFadeImg{top:32%!important;height:68%!important}
+#widePreview img{width:100%;border-radius:12px;display:block}
+</style>
 </head>
 <body>
 <div class="rotatePrompt" id="rotatePrompt"><div class="rotatePromptInner"><div class="rotateIcon">↻</div><strong>Rotate to Landscape</strong><span>The film will fill the screen when your phone is sideways.</span></div></div>
@@ -1159,7 +1168,7 @@ body.game-mode #gameImageWrap img.revealFadeImg.fadeIn,.liveFilmWrap img.revealF
           <div class="field"><label>Library</label><select id="qLibraryStatus"><option value="live" selected>LIVE - current opponent</option><option value="stored">STORED - archive</option></select></div>
         </div>
         <div id="editingBanner" class="editingBanner hidden"><strong>EDITING PLAY</strong><span id="editingQuestionName"></span></div>
-        <div class="field"><label>Film screenshot</label><input id="imageInput" type="file" accept="image/*" /></div>
+        <div class="field"><label>End zone angle film / picture · clicks go here</label><input id="imageInput" type="file" accept="image/*" /></div><div class="field"><label>Wide angle film / picture · optional second angle</label><input id="wideImageInput" type="file" accept="image/*" /><div id="widePreview"></div><small>Players see both angles. Buttons are clicked on the end zone angle.</small></div>
         <div class="imageWrap" id="coachImageWrap"><div class="placeholder">Upload a screenshot to begin.</div></div>
         <div class="toolbar" style="margin-top:12px">
           <button class="btn hidden" id="cancelQuestionEdit">Cancel Edit</button>
@@ -1399,7 +1408,7 @@ let coachSpotLabels=[];
 let coachErasedFile=null;
 let coachErasedImg='';
 let editingErasedImagePath=null;
-let coachImg=null, coachFile=null;
+let coachImg=null, coachFile=null;let coachWideImg=null, coachWideFile=null, editingWideImagePath=null;
 let editingQuestionId=null, editingOriginalImagePath=null, editingOriginalImageUrl='';
 function isDemoMode(){return false} // Pigskin admins have full access; demoOrganizationId is the admin-selected program.
 function isAdminAccessMode(){return currentIsPigskinAdmin&&!!demoOrganizationId}
@@ -2061,7 +2070,7 @@ let game={name:'',items:[],index:0,score:0,both:0,partial:0,streak:0,bestStreak:
 
 function isHttpUrl(v){return /^https?:\/\//.test(String(v||''))}
 async function hydrateQuestionImages(list){
-  const paths=[...new Set((list||[]).flatMap(q=>[q.imagePath,q.erasedImagePath]).filter(Boolean))];
+  const paths=[...new Set((list||[]).flatMap(q=>[q.imagePath,q.erasedImagePath,q.wideImagePath]).filter(Boolean))];
   if(!paths.length||!currentUser)return;
   try{
     const {data,error}=await sb.storage.from(DEF_IMAGE_BUCKET).createSignedUrls(paths,3600);
@@ -2070,6 +2079,7 @@ async function hydrateQuestionImages(list){
     (list||[]).forEach(q=>{
       if(q.imagePath&&byPath.get(q.imagePath))q.image=byPath.get(q.imagePath);
       if(q.erasedImagePath&&byPath.get(q.erasedImagePath))q.erasedImage=byPath.get(q.erasedImagePath);
+      if(q.wideImagePath&&byPath.get(q.wideImagePath))q.wideImage=byPath.get(q.wideImagePath);
     });
   }catch(e){console.warn('Question image signing failed:',e)}
 }
@@ -2458,6 +2468,8 @@ function rowToQuestion(r){
     heading:d.heading||'',
     image:isHttpUrl(rawImage)?rawImage:'',
     imagePath,
+    wideImage:isHttpUrl(d.wideImagePath||'')?d.wideImagePath:'',
+    wideImagePath:!isHttpUrl(d.wideImagePath||'')&&d.wideImagePath?d.wideImagePath:null,
     erasedImage:isHttpUrl(rawErased)?rawErased:'',
     erasedImagePath,
     defenderSpots,
@@ -2853,6 +2865,7 @@ window.addEventListener('resize',()=>renderEraseGhosts());
 $('eraseUndoBtn').addEventListener('click',()=>eraseUndo());
 $('eraseResetBtn').addEventListener('click',()=>eraseReset());
 $('qDefenderCount').addEventListener('change',()=>syncPlaceDefensePanel());
+document.getElementById('wideImageInput')?.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;coachWideFile=f;const r=new FileReader();r.onload=()=>{coachWideImg=r.result;renderWidePreview()};r.readAsDataURL(f)});
 function renderCoachImage(){
   const w=$('coachImageWrap');w.innerHTML='';
   if(!coachImg){w.innerHTML='<div class="placeholder">Upload a screenshot to begin.</div>';$('saveQuestion').disabled=true;return}
@@ -2863,7 +2876,25 @@ function renderCoachImage(){
   const instructions=$('qReadInstructions');
   if(instructions)instructions.textContent='Mark where each defender in this unit stood on the frame, then erase them below. A play only reaches players once every spot is marked and the erased frame is attached.';
 }
-function addMarker(w,m,label,cls){const d=document.createElement('div');d.className=`marker ${cls}`;d.style.left=(m.x*100)+'%';d.style.top=(m.y*100)+'%';d.textContent=label;w.appendChild(d)}
+
+// Wide + end zone angles (all teams, all apps): wide is reference on top,
+// clicks/buttons always land on the end zone angle below it.
+const DUAL_WIDE_SHARE=.32;
+function renderAngleImages(w,q,mainSrc){
+  w.innerHTML='';const dual=!!q?.wideImage;w.classList.toggle('dualAngle',dual);
+  if(dual){const wi=document.createElement('img');wi.src=q.wideImage;wi.draggable=false;wi.alt='Wide angle';wi.className='wideAngleImg';w.appendChild(wi);
+    const wl=document.createElement('span');wl.className='angleLabel wide';wl.textContent='WIDE ANGLE';w.appendChild(wl);
+    const el=document.createElement('span');el.className='angleLabel endzone';el.textContent='END ZONE · CLICK HERE';w.appendChild(el);}
+  const img=document.createElement('img');img.src=mainSrc;img.draggable=false;img.alt='End zone angle';img.className='endZoneAngleImg';w.appendChild(img);return img;
+}
+function angleClickPoint(e,wrap){
+  const r=wrap.getBoundingClientRect();const rawY=(e.clientY-r.top)/r.height;
+  if(wrap.classList?.contains('dualAngle')&&rawY<DUAL_WIDE_SHARE)return null;
+  const y=wrap.classList?.contains('dualAngle')?(rawY-DUAL_WIDE_SHARE)/(1-DUAL_WIDE_SHARE):rawY;
+  return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,y))};
+}
+function renderWidePreview(){const el=document.getElementById('widePreview');if(el)el.innerHTML=coachWideImg?`<img src="${coachWideImg}" alt="Wide angle preview">`:''}
+function addMarker(w,m,label,cls){const d=document.createElement('div');d.className=`marker ${cls}`;d.style.left=(m.x*100)+'%';d.style.top=((w.classList?.contains('dualAngle')?DUAL_WIDE_SHARE+(1-DUAL_WIDE_SHARE)*m.y:m.y)*100)+'%';d.textContent=label;w.appendChild(d)}
 function resetQuestionEditor(){
   editingQuestionId=null;editingOriginalImagePath=null;editingOriginalImageUrl='';editingErasedImagePath=null;
   coachSpots=[];coachSpotLabels=[];coachErasedFile=null;coachErasedImg='';
@@ -2871,7 +2902,7 @@ function resetQuestionEditor(){
   $('erasedImageInput').value='';clearEraseCanvas();
   $('qCategory').value='place_the_front';$('qDefenderCount').value=placeDefaultCount($('qCategory').value);$('qHeading').value='';updateReadEditor();
   $('qName').value='';$('qOpponent').value='';$('qAvailability').value='both';$('qStatus').value='published';$('qLibraryStatus').value='live';
-  $('imageInput').value='';coachImg=null;coachFile=null;
+  $('imageInput').value='';coachImg=null;coachFile=null;$('wideImageInput').value='';coachWideImg=null;coachWideFile=null;editingWideImagePath=null;renderWidePreview();
   $('editingBanner').classList.add('hidden');$('cancelQuestionEdit').classList.add('hidden');
   $('saveQuestion').textContent='Save Question to Supabase';
   renderCoachImage();
@@ -2888,8 +2919,8 @@ function editQuestion(q){
   $('erasedImageInput').value='';
   $('qName').value=q.name||'';$('qOpponent').value=q.opponent||'';$('qAvailability').value=q.availability||'both';$('qStatus').value=q.status||'published';$('qLibraryStatus').value=q.libraryStatus||'live';
   $('qCategory').value=q.category||'place_the_front';$('qHeading').value=q.heading||'';updateReadEditor();
-  coachImg=q.image;coachFile=null;
-  $('imageInput').value='';
+  coachImg=q.image;coachFile=null;coachWideImg=q.wideImage||null;coachWideFile=null;editingWideImagePath=q.wideImagePath||null;renderWidePreview();
+  $('imageInput').value='';$('wideImageInput').value='';
   $('editingQuestionName').textContent=q.name;
   $('editingBanner').classList.remove('hidden');$('cancelQuestionEdit').classList.remove('hidden');
   $('saveQuestion').textContent='Update Question';
@@ -2910,7 +2941,7 @@ $('saveQuestion').onclick=async()=>{
   if(!currentUser||!isStaffRole(currentRole)||!currentOrganizationId){$('saveMessage').textContent='Sign in with a staff account before saving.';return}
   if(!editingQuestionId&&!coachFile)return;
   const btn=$('saveQuestion');btn.disabled=true;btn.textContent=editingQuestionId?'Updating…':'Saving…';
-  let newPath=null;
+  let newPath=null;let newWidePath=null;
   let newErasedPath=null;
   try{
     let imagePath=editingOriginalImagePath;
@@ -2920,6 +2951,15 @@ $('saveQuestion').onclick=async()=>{
       const up=await sb.storage.from(DEF_IMAGE_BUCKET).upload(newPath,coachFile,{cacheControl:'3600',upsert:false});
       if(up.error)throw up.error;
       imagePath=newPath;
+    }
+
+    let wideImagePath=editingWideImagePath;
+    if(coachWideFile){
+      $('saveMessage').textContent='Uploading wide angle…';
+      newWidePath=`${currentOrganizationId}/questions/${new Date().getFullYear()}/${Date.now()}-${crypto.randomUUID?.()||Math.random().toString(36).slice(2)}-wide-${safeFileName(coachWideFile.name)}`;
+      const upWide=await sb.storage.from(DEF_IMAGE_BUCKET).upload(newWidePath,coachWideFile,{cacheControl:'3600',upsert:false});
+      if(upWide.error)throw upWide.error;
+      wideImagePath=newWidePath;
     }
     let erasedImagePath=editingErasedImagePath;
     // Save source for the erased frame: the tap-to-erase canvas when the
@@ -2944,7 +2984,8 @@ $('saveQuestion').onclick=async()=>{
       heading:$('qHeading').value.trim(),
       availability:$('qAvailability').value,
       status:readsComplete?$('qStatus').value:'draft',
-      imagePath
+      imagePath,
+      wideImagePath
     };
     detail.defenderSpots=coachSpots.map(s=>({x:+s.x.toFixed(4),y:+s.y.toFixed(4)}));
     detail.spotLabels=coachSpots.map((s,i)=>String(coachSpotLabels[i]||'').trim().toUpperCase());
@@ -2968,6 +3009,7 @@ $('saveQuestion').onclick=async()=>{
         const rm=await sb.storage.from(DEF_IMAGE_BUCKET).remove([editingOriginalImagePath]);
         if(rm.error)console.warn('Old image cleanup failed:',rm.error);
       }
+      if(newWidePath&&editingWideImagePath&&newWidePath!==editingWideImagePath){const rmWide=await sb.storage.from(DEF_IMAGE_BUCKET).remove([editingWideImagePath]);if(rmWide.error)console.warn('Old wide angle cleanup failed:',rmWide.error)}
       if(newErasedPath&&editingErasedImagePath&&newErasedPath!==editingErasedImagePath){
         const rmErased=await sb.storage.from(DEF_IMAGE_BUCKET).remove([editingErasedImagePath]);
         if(rmErased.error)console.warn('Old erased frame cleanup failed:',rmErased.error);
@@ -2982,7 +3024,7 @@ $('saveQuestion').onclick=async()=>{
     resetQuestionEditor();
     await loadQuestionsFromSupabase();
   }catch(err){
-    if(newPath){try{await sb.storage.from(DEF_IMAGE_BUCKET).remove([newPath])}catch(e){}}
+    if(newPath){try{await sb.storage.from(DEF_IMAGE_BUCKET).remove([newPath])}catch(e){}}if(newWidePath){try{await sb.storage.from(DEF_IMAGE_BUCKET).remove([newWidePath])}catch(e){}}
     if(newErasedPath){try{await sb.storage.from(DEF_IMAGE_BUCKET).remove([newErasedPath])}catch(e){}}
     $('saveMessage').textContent=(editingQuestionId?'Update failed: ':'Save failed: ')+(err.message||String(err));
   }finally{
@@ -3012,6 +3054,7 @@ async function deleteQuestion(q){
     const rm=await sb.storage.from(DEF_IMAGE_BUCKET).remove([q.imagePath]);
     if(rm.error)console.warn('Image cleanup failed:',rm.error);
   }
+  if(q.wideImagePath){const rmWide=await sb.storage.from(DEF_IMAGE_BUCKET).remove([q.wideImagePath]);if(rmWide.error)console.warn('Wide angle cleanup failed:',rmWide.error)}
   if(q.erasedImagePath){
     const rmErased=await sb.storage.from(DEF_IMAGE_BUCKET).remove([q.erasedImagePath]);
     if(rmErased.error)console.warn('Erased frame cleanup failed:',rmErased.error);
@@ -3627,8 +3670,7 @@ function loadSnap(){
   $('answerChoices').innerHTML='';$('answerChoices').classList.add('hidden');
   $('placementPanel').classList.remove('hidden');
 
-  const w=$('gameImageWrap');w.innerHTML='';
-  const img=document.createElement('img');img.src=q.erasedImage||q.image;img.draggable=false;img.alt='';w.appendChild(img);
+  const w=$('gameImageWrap');const img=renderAngleImages(w,q,q.erasedImage||q.image);
   // Preload the original frame now, so the reveal fade at submit starts
   // instantly instead of waiting on a first-time download from storage
   // (a slow first fetch + the fixed score-screen delay used to cut the
@@ -3721,7 +3763,7 @@ function renderRevealFrame(w,q,score,showErased,instant){
   if(!w||!q||!score)return;
   const src=revealFrameSrc(q,showErased);
   let img=w.querySelector('img.revealBaseImg');
-  if(!img){img=w.querySelector('img');if(img)img.classList.add('revealBaseImg')}
+  if(!img){img=w.querySelector('img.endZoneAngleImg')||w.querySelector('img');if(img)img.classList.add('revealBaseImg')}
   if(!img){img=document.createElement('img');img.draggable=false;img.alt='';img.className='revealBaseImg';w.appendChild(img)}
   w._revealToken=(w._revealToken||0)+1;
   const token=w._revealToken;
@@ -3750,12 +3792,12 @@ function renderRevealFrame(w,q,score,showErased,instant){
 // none, so hits are tested against dot positions in pixels.
 function placementTap(dots,selected,wrap,ev,count){
   const r=wrap.getBoundingClientRect();
-  const px=ev.clientX-r.left,py=ev.clientY-r.top;
-  const x=Math.max(0,Math.min(1,px/r.width));
-  const y=Math.max(0,Math.min(1,py/r.height));
+  const pt=typeof angleClickPoint==='function'?angleClickPoint(ev,wrap):{x:Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height))};if(!pt)return{dots:[...(dots||[])],selected,changed:false};
+  const px=pt.x*r.width,py=pt.y*r.height*(wrap.classList?.contains('dualAngle')?(1-DUAL_WIDE_SHARE):1);
+  const x=pt.x,y=pt.y;
   let hit=-1,hitD=Infinity;
   (dots||[]).forEach((d,i)=>{
-    const dx=(d.x*r.width)-px,dy=(d.y*r.height)-py;
+    const dx=(d.x*r.width)-px,dy=(d.y*r.height*(wrap.classList?.contains('dualAngle')?(1-DUAL_WIDE_SHARE):1))-py;
     const d2=Math.hypot(dx,dy);
     if(d2<hitD){hitD=d2;hit=i}
   });
@@ -3795,8 +3837,8 @@ $('gameImageWrap').addEventListener('click',e=>{
   if(game.alignmentPlan){
     // Ordered tagging: each tap is the next prompted position, own last.
     if((game.placedDots||[]).length>=q.defenderCount)return;
-    const r=$('gameImageWrap').getBoundingClientRect();
-    game.placedDots=[...(game.placedDots||[]),{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}];
+    const pt=angleClickPoint(e,$('gameImageWrap'));if(!pt)return;
+    game.placedDots=[...(game.placedDots||[]),pt];
     game.selectedDot=-1;
     renderPlacedDots($('gameImageWrap'),game.placedDots,-1,game.alignmentPlan);
     syncPlacementPanel();return;
@@ -3977,7 +4019,7 @@ $('hostNext').onclick=async()=>{
   await hostBroadcast('start-snap',{
     index:liveRoom.index,total:liveRoom.items.length,roundToken:liveRoom.roundToken,
     startsAt,lookStartsAt,answerStartsAt,endsAt,
-    question:{id:q.id,name:q.name,image:q.erasedImage||q.image,originalImage:q.image,category:q.category,heading:q.heading,opponent:q.opponent||'',defenderSpots:q.defenderSpots||[],spotLabels:q.spotLabels||[],defenderCount:q.defenderCount||placeDefaultCount(q.category),tolerance:q.tolerance||PLACE_DEFENSE_DEFAULT_TOLERANCE}
+    question:{id:q.id,name:q.name,image:q.erasedImage||q.image,wideImage:q.wideImage||'',originalImage:q.image,category:q.category,heading:q.heading,opponent:q.opponent||'',defenderSpots:q.defenderSpots||[],spotLabels:q.spotLabels||[],defenderCount:q.defenderCount||placeDefaultCount(q.category),tolerance:q.tolerance||PLACE_DEFENSE_DEFAULT_TOLERANCE}
   });
 
   if(liveRoundTimer)clearInterval(liveRoundTimer);
@@ -4036,7 +4078,7 @@ function startLivePlayerSnap(msg){
   $('liveJoinPickStatus').textContent='Read play call';$('liveJoinTimer').textContent='READY';
   $('liveLockedOverlay').classList.add('hidden');$('liveRevealOverlay').classList.add('hidden');
   hideLookOverlay('liveLookCountdown');showSnapIntro('liveSnapIntro',q,Date.now()>=livePlayerState.startsAt);
-  const w=$('liveJoinImage');w.innerHTML='';const img=document.createElement('img');img.src=q.image;img.draggable=false;img.alt='';w.appendChild(img);
+  const w=$('liveJoinImage');const img=renderAngleImages(w,q,q.image);
   // Preload the original frame now, so the reveal fade starts instantly
   // instead of waiting on a first-time download from storage.
   const _liveRevealSrc=revealFrameSrc(q,false);
@@ -4104,8 +4146,8 @@ $('liveJoinImage').addEventListener('click',e=>{
   const count=st.question.defenderCount||placeDefaultCount(st.question.category);
   if(st.alignmentPlan){
     if((st.placedDots||[]).length>=count)return;
-    const r=$('liveJoinImage').getBoundingClientRect();
-    st.placedDots=[...(st.placedDots||[]),{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}];
+    const pt=angleClickPoint(e,$('liveJoinImage'));if(!pt)return;
+    st.placedDots=[...(st.placedDots||[]),pt];
     st.selectedDot=-1;renderPlacedDots($('liveJoinImage'),st.placedDots,-1,st.alignmentPlan);syncLivePlacementPanel();return;
   }
   const res=placementTap(st.placedDots||[],st.selectedDot==null?-1:st.selectedDot,$('liveJoinImage'),e,count);
