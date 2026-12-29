@@ -1831,12 +1831,14 @@ async function loadProfileStatsFromSupabase(){
   }
 }
 
-async function saveProfileResult({profileId,questionId,mode,correct,time,points,roomCode=null,gameScore=null,sessionId=null,alignment=null}){
+async function saveProfileResult({profileId,questionId,mode,correct,time,points,roomCode=null,gameScore=null,sessionId=null,alignment=null,picks=null}){
   if(!profileId)return false;
   const status=$('cloudSaveStatus'),dot=$('cloudSaveDot'),txt=$('cloudSaveText');
   // Demo reps are never saved to the program: an admin demoing a client
   // must be able to run a rep without writing into that client's record.
-  if(isDemoMode()){
+  // Admin-access practice/learn reps match the banner promise (NOT saved);
+  // live-room results still save so a hosted room keeps its record.
+  if(isDemoMode()||(isAdminAccessMode()&&mode!=='live')){
     if(status)status.className='cloudSaveStatus saved';
     if(dot)dot.classList.add('good');
     if(txt)txt.textContent='Demo rep — not saved to the program';
@@ -1856,7 +1858,10 @@ async function saveProfileResult({profileId,questionId,mode,correct,time,points,
     points:Math.max(0,Math.min(1000,Number(points)||0)),
     roomCode:roomCode||null,
     gameScore:gameScore==null?null:Math.round(Number(gameScore)||0),
-    sessionId:sessionId||(mode==='live'?livePlayer?.sessionId:game?.sessionId)||null
+    sessionId:sessionId||(mode==='live'?livePlayer?.sessionId:game?.sessionId)||null,
+    // Server recomputes correct_count/points (and alignment columns) from
+    // these placements against the stored spots; client values are advisory.
+    picks:picks||null
   };
 
   let error=null;
@@ -1879,6 +1884,7 @@ async function saveProfileResult({profileId,questionId,mode,correct,time,points,
       points:clean.points,
       room_code:clean.roomCode,
       game_score:clean.gameScore,
+      picks:clean.picks,
       played_at:new Date().toISOString()
     };
     let res;
@@ -2107,7 +2113,7 @@ function completeQuestion(q){
   if(!isPlaceGame(q.category))return false;
   // Not playable until every true spot is marked AND an erased frame
   // is attached — otherwise the player would see the defenders.
-  return Array.isArray(q.defenderSpots)&&q.defenderCount>=1&&q.defenderSpots.length===q.defenderCount&&!!(q.erasedImagePath||q.erasedImage);
+  return q.defenderCount>=1&&(q.keyWithheld?(q.keyCount||0):(q.defenderSpots||[]).length)===q.defenderCount&&!!(q.erasedImagePath||q.erasedImage);
 }
 // Place the Front / Place the Secondary — pure scoring. Greedy nearest-neighbor match: each
 // placed dot takes its nearest unmatched true spot and scores only if it
@@ -2158,10 +2164,12 @@ function alignmentPlan(q,playerPosition){
   if(!q||q.category!=='place_the_secondary')return null;
   const spots=Array.isArray(q.defenderSpots)?q.defenderSpots:[];
   const labels=Array.isArray(q.spotLabels)?q.spotLabels.map(v=>String(v||'').trim().toUpperCase()):[];
-  if(!spots.length||labels.length<spots.length||labels.slice(0,spots.length).some(v=>!v))return null;
-  const ownIndices=spots.map((_,i)=>i).filter(i=>positionMatchesOwn(labels[i],playerPosition));
-  const order=[...spots.map((_,i)=>i).filter(i=>!ownIndices.includes(i)),...ownIndices];
-  return {labels:labels.slice(0,spots.length),order,ownIndices,playerPosition:String(playerPosition||'').trim().toUpperCase()};
+  const total=spots.length||(q.keyWithheld?(q.keyCount||q.defenderCount||0):0);
+  if(!total||labels.length<total||labels.slice(0,total).some(v=>!v))return null;
+  const indices=Array.from({length:total},(_,i)=>i);
+  const ownIndices=indices.filter(i=>positionMatchesOwn(labels[i],playerPosition));
+  const order=[...indices.filter(i=>!ownIndices.includes(i)),...ownIndices];
+  return {labels:labels.slice(0,total),order,ownIndices,playerPosition:String(playerPosition||'').trim().toUpperCase()};
 }
 function scoreAlignmentTags(placed,q,playerPosition){
   const plan=alignmentPlan(q,playerPosition);
@@ -2473,6 +2481,8 @@ function rowToQuestion(r){
     erasedImage:isHttpUrl(rawErased)?rawErased:'',
     erasedImagePath,
     defenderSpots,
+    keyWithheld:!!d.keyWithheld,
+    keyCount:Number.isFinite(+d.keyCount)?+d.keyCount:defenderSpots.length,
     spotLabels,
     defenderCount,
     tolerance,
@@ -2644,7 +2654,10 @@ async function loadQuestionsFromSupabase(){
     return;
   }
   if(txt)txt.textContent='Loading question bank…';
-  const {data,error}=await sb.from('def_questions').select('*').eq('organization_id',currentOrganizationId).order('created_at',{ascending:false});
+  const staffView=currentIsPigskinAdmin||isStaffRole(currentRole);
+  const {data,error}=staffView
+    ?await sb.from('def_questions').select('*').eq('organization_id',currentOrganizationId).order('created_at',{ascending:false})
+    :await sb.rpc('pigskin_player_questions',{p_app:'def',p_organization_id:currentOrganizationId});
   if(error){
     questions=[];
     renderQuestionList();updateBankCount();
@@ -3651,7 +3664,7 @@ async function startPracticeGame(){
   if(selectedDEF.mustChange&&selectedDEF.id===currentUser.id&&!currentIsPigskinAdmin){openRequiredPasswordChange(selectedDEF,'practice');return}
   const _isLandscape=window.matchMedia?.('(orientation: landscape)')?.matches||window.innerWidth>window.innerHeight;
   if(!_isLandscape)await confirmLandscapeBeforeFirstSnap();
-  const availableQuestions=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both'));if(!availableQuestions.length){alert('No published practice questions are available yet.');if(currentIsPigskinAdmin||isStaffRole(currentRole))show('coachView');return}const name=$('playerName').value.trim()||'Player';let n=$('snapCount').value==='all'?availableQuestions.length:+$('snapCount').value;const pool=$('randomizeOrder')?.checked?shuffle(availableQuestions):[...availableQuestions];let sessionId=null;if(!isDemoMode())try{const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'def',mode:'practice',room_code:null,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError)throw sessionError;sessionId=sessionRow.id}catch(e){console.warn('Practice session could not be created:',e)}game={name,sessionId,items:pool.slice(0,Math.min(n,availableQuestions.length)),index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],pick:null,startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};$('startScreen').classList.add('hidden');$('finalScreen').classList.add('hidden');$('scoreScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');await enterLandscapeGameMode();loadSnap()}
+  const availableQuestions=questions.filter(q=>sectionMatches(q,$('practiceSection').value)&&playableQuestion(q)&&(q.availability==='practice'||q.availability==='both'));if(!availableQuestions.length){alert('No published practice questions are available yet.');if(currentIsPigskinAdmin||isStaffRole(currentRole))show('coachView');return}const name=$('playerName').value.trim()||'Player';let n=$('snapCount').value==='all'?availableQuestions.length:+$('snapCount').value;const pool=$('randomizeOrder')?.checked?shuffle(availableQuestions):[...availableQuestions];let sessionId=null;if(!isDemoMode()&&!isAdminAccessMode())try{const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'def',mode:'practice',room_code:null,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError)throw sessionError;sessionId=sessionRow.id}catch(e){console.warn('Practice session could not be created:',e)}game={name,sessionId,items:pool.slice(0,Math.min(n,availableQuestions.length)),index:0,score:0,both:0,partial:0,streak:0,bestStreak:0,times:[],pick:null,startedAt:0,done:false,timerId:null,lastPoints:0,lastResult:'',lastTime:6};$('startScreen').classList.add('hidden');$('finalScreen').classList.add('hidden');$('scoreScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');await enterLandscapeGameMode();loadSnap()}
 $('startGame').onclick=startPracticeGame;
 function loadSnap(){
   clearInterval(game.timerId);
@@ -3883,6 +3896,7 @@ function finishSnap(){
   game.times.push(answerElapsed);
   let points=0,result='';
   const w=$('gameImageWrap');
+  if(q.keyWithheld){finishSnapKeyWithheld(q,learn,answerElapsed);return}
   // No time decay in v1: points are pure placement accuracy.
   const score=scoreAlignmentTags(game.placedDots||[],q,(profileById(selectedPracticeDEF)||sessionDEF())?.position)||scorePlacedDots(game.placedDots||[],q.defenderSpots,q.tolerance);
   const correctFrac=score.total?score.correct/score.total:0;
@@ -3893,7 +3907,7 @@ function finishSnap(){
   result=score.alignment?`${score.correct} of ${score.total} right · ${alignmentResultText(score)}`:(score.correct===score.total?`${score.correct} of ${score.total} right`:`${score.correct} of ${score.total} right — ${score.total-score.correct} missed`);
   game.score+=points;game.lastPoints=points;game.lastResult=result;game.lastTime=answerElapsed;
   game.lastQuestion=q;game.lastScore=score;game.resultsShowErased=false;
-  saveProfileResult({profileId:selectedPracticeDEF,questionId:q.id,mode:learn?'learn':'practice',correct:correctFrac,time:answerElapsed,points,gameScore:game.score,alignment:score.alignment?score:null});
+  saveProfileResult({profileId:selectedPracticeDEF,questionId:q.id,mode:learn?'learn':'practice',correct:correctFrac,time:answerElapsed,points,gameScore:game.score,alignment:score.alignment?score:null,picks:{v:1,points:(game.placedDots||[]).map(p=>({x:p.x,y:p.y}))}});
   // Reveal: defenders reappear — results render on the original frame.
   renderRevealFrame(w,q,score,false);
   syncPlacementPanel();
@@ -3990,19 +4004,20 @@ $('playAgain').onclick=async()=>{$('finalScreen').classList.add('hidden');$('sta
 
 
 // Supabase Realtime live room
-let liveRealtimeChannel=null,liveRoom=null,livePlayer=null,liveRoundTimer=null,livePlayerTimer=null,livePlayerState=null;
+let liveRealtimeChannel=null,liveRoom=null,livePlayer=null,liveRoundTimer=null,livePlayerTimer=null,livePlayerState=null,liveParticipants=new Map(),liveParticipantTimer=null;
 function liveCode(){return ($('hostCode').value.trim().toUpperCase()||('DEF'+Math.floor(100+Math.random()*900))).replace(/[^A-Z0-9]/g,'').slice(0,6)}
 function liveTopic(code,sessionId){return `def-live-${currentOrganizationId||'org'}-${sessionId||String(code).toUpperCase()}-${String(code).toUpperCase()}`}
-async function cleanupLiveChannel(){if(liveRoundTimer)clearInterval(liveRoundTimer);if(livePlayerTimer)clearInterval(livePlayerTimer);liveRoundTimer=livePlayerTimer=null;if(liveRealtimeChannel){try{await liveRealtimeChannel.untrack()}catch(e){}try{await sb.removeChannel(liveRealtimeChannel)}catch(e){}}liveRealtimeChannel=null}
-function livePresencePlayers(){if(!liveRealtimeChannel)return[];const st=liveRealtimeChannel.presenceState(),out=[];Object.values(st||{}).forEach(a=>(a||[]).forEach(p=>{const prof=p.role==='player'&&p.profileId?profileById(p.profileId):null;if(prof)out.push({...p,name:prof.name||p.name})}));const u=new Map();out.forEach(p=>u.set(p.profileId,p));return[...u.values()]}
+async function cleanupLiveChannel(){if(liveParticipantTimer)clearInterval(liveParticipantTimer);liveParticipantTimer=null;if(livePlayer?.sessionId){try{await sb.from('live_room_participants').delete().eq('session_id',livePlayer.sessionId).eq('user_id',livePlayer.profileId)}catch(e){}}liveParticipants.clear();if(liveRoundTimer)clearInterval(liveRoundTimer);if(livePlayerTimer)clearInterval(livePlayerTimer);liveRoundTimer=livePlayerTimer=null;if(liveRealtimeChannel){try{await liveRealtimeChannel.untrack()}catch(e){}try{await sb.removeChannel(liveRealtimeChannel)}catch(e){}}liveRealtimeChannel=null}
+function livePresencePlayers(){const cutoff=Date.now()-60000,out=[];liveParticipants.forEach((seen,profileId)=>{if(seen<cutoff)return;const prof=profileById(profileId);if(prof)out.push({role:'player',profileId,name:prof.name})});return out}async function reloadLiveParticipants(){if(!liveRoom)return;try{const {data,error}=await sb.from('live_room_participants').select('user_id,last_seen_at').eq('session_id',liveRoom.sessionId);if(error)throw error;liveParticipants=new Map((data||[]).map(r=>[r.user_id,new Date(r.last_seen_at).getTime()]));renderHostLive()}catch(e){console.warn('Live participants could not load:',e)}}async function registerLiveParticipant(){const row={session_id:livePlayer.sessionId,organization_id:livePlayer.organizationId,app:'def',user_id:livePlayer.profileId,last_seen_at:new Date().toISOString()};const {error}=await sb.from('live_room_participants').upsert(row,{onConflict:'session_id,user_id'});if(error)throw error;if(liveParticipantTimer)clearInterval(liveParticipantTimer);liveParticipantTimer=setInterval(async()=>{if(!livePlayer)return;try{await sb.from('live_room_participants').update({last_seen_at:new Date().toISOString()}).eq('session_id',livePlayer.sessionId).eq('user_id',livePlayer.profileId)}catch(e){}},15000)}
 function renderHostLive(){if(!liveRoom)return;const pres=livePresencePlayers();pres.forEach(p=>{if(!liveRoom.players[p.profileId])liveRoom.players[p.profileId]={profileId:p.profileId,name:p.name||'Player',score:0,locked:false,last:null,online:true};else liveRoom.players[p.profileId].online=true});Object.values(liveRoom.players).forEach(p=>p.online=pres.some(x=>x.profileId===p.profileId));const ps=Object.values(liveRoom.players).sort((a,b)=>b.score-a.score);const curQ=liveRoom.items[liveRoom.index];const lastTxt=p=>{if(!p.last)return'';const n=curQ?.defenderCount||0;return ` · ${Math.round((p.last.correct||0)*n)}/${n} right · ${p.last.time.toFixed(2)}s`};$('hostPlayers').innerHTML=ps.length?ps.map(p=>`<div class="livePlayerTile ${p.locked?'locked':''}">${p.locked?'<div class="lockTag">LOCKED</div>':''}<strong>${escapeHtml(p.name)}</strong><span>${p.online?'ONLINE':'OFFLINE'}${lastTxt(p)}</span><div class="livePoints">${p.score||0} pts</div></div>`).join(''):'<p class="muted">No defenders joined yet.</p>';$('hostLiveBoard').innerHTML=ps.length?ps.map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong><div class="fine">${p.locked?'LOCKED':'READY'}</div></div><div class="pts">${p.score||0}</div></div>`).join(''):'<p class="muted">Scoreboard appears when players join.</p>'}
 async function hostBroadcast(event,payload={}){if(liveRealtimeChannel)await liveRealtimeChannel.send({type:'broadcast',event,payload:{room:liveRoom.code,organizationId:liveRoom.organizationId,sessionId:liveRoom.sessionId,...payload}})}
-function subscribeHostRoom(code,sessionId){return new Promise((resolve,reject)=>{liveRealtimeChannel=sb.channel(liveTopic(code,sessionId),{config:{broadcast:{self:false},presence:{key:'host'}}});liveRealtimeChannel.on('presence',{event:'sync'},renderHostLive).on('broadcast',{event:'player-ready'},({payload})=>{if(payload?.room!==liveRoom.code||payload.organizationId!==liveRoom.organizationId||payload.sessionId!==liveRoom.sessionId)return;const prof=profileById(payload.profileId);if(!prof)return;if(!liveRoom.players[payload.profileId])liveRoom.players[payload.profileId]={profileId:payload.profileId,name:prof.name||payload.name,score:0,locked:false,last:null,online:true};renderHostLive()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'def_results',filter:`session_id=eq.${sessionId}`},({new:row})=>{if(!row||!liveRoom?.roundOpen||row.organization_id!==liveRoom.organizationId||row.room_code!==liveRoom.code||row.session_id!==liveRoom.sessionId||row.question_id==null||String(row.question_id)!==String(liveRoom.items[liveRoom.index]?.id))return;const p=liveRoom.players[row.player_user_id]||(liveRoom.players[row.player_user_id]={profileId:row.player_user_id,name:row.player_display_name||'Player',score:0,locked:false});if(p.locked)return;p.locked=true;p.last={correct:row.correct_count,points:row.points,time:Number(row.response_time)||0};p.score=(p.score||0)+(row.points||0);renderHostLive();const online=livePresencePlayers();if(online.length&&online.every(x=>liveRoom.players[x.profileId]?.locked))hostRevealRound()}).subscribe(async(status,err)=>{if(status==='SUBSCRIBED'){$('hostRealtimeDot').classList.add('good');$('hostRealtimeText').textContent='Live room connected';try{await liveRealtimeChannel.track({role:'host',room:code,organizationId:liveRoom.organizationId,sessionId,online_at:new Date().toISOString()})}catch(e){}resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){reject(err||new Error(status))}})})}
+function subscribeHostRoom(code,sessionId){return new Promise((resolve,reject)=>{liveRealtimeChannel=sb.channel(liveTopic(code,sessionId),{config:{broadcast:{self:false},presence:{key:'host'}}});liveRealtimeChannel.on('postgres_changes',{event:'*',schema:'public',table:'live_room_participants',filter:`session_id=eq.${sessionId}`},()=>reloadLiveParticipants()).on('broadcast',{event:'player-ready'},({payload})=>{if(!liveRoom||payload?.room!==liveRoom.code||payload.organizationId!==liveRoom.organizationId||payload.sessionId!==liveRoom.sessionId)return;reloadLiveParticipants()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'def_results',filter:`session_id=eq.${sessionId}`},({new:row})=>{if(!row||!liveRoom?.roundOpen||row.organization_id!==liveRoom.organizationId||row.room_code!==liveRoom.code||row.session_id!==liveRoom.sessionId||row.question_id==null||String(row.question_id)!==String(liveRoom.items[liveRoom.index]?.id))return;const p=liveRoom.players[row.player_user_id]||(liveRoom.players[row.player_user_id]={profileId:row.player_user_id,name:row.player_display_name||'Player',score:0,locked:false});if(p.locked)return;p.locked=true;p.last={correct:row.correct_count,points:row.points,time:Number(row.response_time)||0};p.score=(p.score||0)+(row.points||0);renderHostLive();const online=livePresencePlayers();if(online.length&&online.every(x=>liveRoom.players[x.profileId]?.locked))hostRevealRound()}).subscribe(async(status,err)=>{if(status==='SUBSCRIBED'){$('hostRealtimeDot').classList.add('good');$('hostRealtimeText').textContent='Live room connected';try{await liveRealtimeChannel.track({role:'host',room:code,organizationId:liveRoom.organizationId,sessionId,online_at:new Date().toISOString()})}catch(e){}await reloadLiveParticipants();resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){reject(err||new Error(status))}})})}
 $('createRoom').onclick=async()=>{if(!requireStaff())return;if(programAccessPaused()){alert('Program access is paused. Contact Pigskin Data to restore access.');return}const qs=questions.filter(q=>sectionMatches(q,$('hostSection').value)&&playableQuestion(q)&&(q.availability==='live'||q.availability==='both'));if(!qs.length){alert('No published Live or Both questions are available yet.');return}await cleanupLiveChannel();const code=liveCode(),n=Math.min(+$('hostSnaps').value,qs.length),bank=$('hostOrder').value==='random'?shuffle(qs):[...qs];const {data:sessionRow,error:sessionError}=await sb.from('game_sessions').insert({organization_id:currentOrganizationId,app:'def',mode:'live',room_code:code,host_user_id:currentUser.id,status:'open'}).select('id').single();if(sessionError){alert('Live room could not be created: '+sessionError.message);return}liveRoom={code,sessionId:sessionRow.id,organizationId:currentOrganizationId,items:bank.slice(0,n),index:-1,players:{},roundOpen:false,roundToken:null,revealed:false};$('hostCode').value=code;$('hostRoomCodeDisplay').textContent=code;$('hostSetupFields').classList.add('hidden');$('hostRoomPanel').classList.remove('hidden');await subscribeHostRoom(code,sessionRow.id);$('hostRoundStatus').textContent='Room open. Waiting for defenders to join.';renderHostLive()}
 $('hostNext').onclick=async()=>{
   if(!liveRoom||liveRoom.roundOpen)return;
   if(liveRoom.index>=liveRoom.items.length-1){
-    await hostBroadcast('game-over',{scoreboard:Object.values(liveRoom.players).map(p=>({profileId:p.profileId,name:p.name,score:p.score||0}))});
+    const sentFinal=await hostBroadcast('game-over',{scoreboard:Object.values(liveRoom.players).map(p=>({profileId:p.profileId,name:p.name,score:p.score||0}))});
+    if(!sentFinal){alert('Final scoreboard could not be sent to players. Check the connection and press Finish Game again.');return}
     $('hostRoundStatus').textContent='Game complete.';$('hostNext').disabled=true;return;
   }
   liveRoom.index++;liveRoom.revealed=false;liveRoom.roundOpen=true;
@@ -4016,11 +4031,12 @@ $('hostNext').onclick=async()=>{
   liveRoom.roundStartAt=startsAt;liveRoom.answerStartsAt=answerStartsAt;
   $('hostNext').disabled=true;$('hostRevealBtn').disabled=false;$('hostNext').textContent='Round Active';
 
-  await hostBroadcast('start-snap',{
+  const sentSnap=await hostBroadcast('start-snap',{
     index:liveRoom.index,total:liveRoom.items.length,roundToken:liveRoom.roundToken,
     startsAt,lookStartsAt,answerStartsAt,endsAt,
     question:{id:q.id,name:q.name,image:q.erasedImage||q.image,wideImage:q.wideImage||'',originalImage:q.image,category:q.category,heading:q.heading,opponent:q.opponent||'',defenderSpots:q.defenderSpots||[],spotLabels:q.spotLabels||[],defenderCount:q.defenderCount||placeDefaultCount(q.category),tolerance:q.tolerance||PLACE_DEFENSE_DEFAULT_TOLERANCE}
   });
+  if(!sentSnap){liveRoom.index--;liveRoom.roundOpen=false;liveRoom.revealed=false;liveRoom.roundToken=null;$('hostNext').disabled=false;$('hostRevealBtn').disabled=true;$('hostNext').textContent=liveRoom.index<0?'Release First Snap':liveRoom.index>=liveRoom.items.length-1?'Finish Game':'Release Next Snap';$('hostRoundStatus').textContent='Snap could not be sent to players. Check the connection and release it again.';alert('Snap could not be sent to players. Check the connection and release it again.');return}
 
   if(liveRoundTimer)clearInterval(liveRoundTimer);
   liveRoundTimer=setInterval(()=>{
@@ -4038,10 +4054,91 @@ $('hostNext').onclick=async()=>{
     if(left<=0){clearInterval(liveRoundTimer);liveRoundTimer=null;hostRevealRound()}
   },60);
 };
-async function hostRevealRound(){if(!liveRoom||!liveRoom.roundOpen||liveRoom.revealed)return;liveRoom.revealed=true;liveRoom.roundOpen=false;if(liveRoundTimer)clearInterval(liveRoundTimer);const q=liveRoom.items[liveRoom.index],board=Object.values(liveRoom.players).map(p=>({profileId:p.profileId,name:p.name,score:p.score||0,last:p.last||null})).sort((a,b)=>b.score-a.score);await hostBroadcast('reveal',{index:liveRoom.index,roundToken:liveRoom.roundToken,defenderSpots:q.defenderSpots||[],scoreboard:board});$('hostRevealBtn').disabled=true;$('hostNext').disabled=false;$('hostNext').textContent=liveRoom.index>=liveRoom.items.length-1?'Finish Game':'Release Next Snap';renderHostLive()}
-$('hostRevealBtn').onclick=()=>hostRevealRound();$('endLiveGame').onclick=async()=>{if(liveRoom){await hostBroadcast('game-over',{scoreboard:Object.values(liveRoom.players).map(p=>({profileId:p.profileId,name:p.name,score:p.score||0}))});try{await sb.from('game_sessions').update({status:'closed',ended_at:new Date().toISOString()}).eq('id',liveRoom.sessionId).eq('organization_id',liveRoom.organizationId)}catch(e){}}await cleanupLiveChannel();liveRoom=null;$('hostRoomPanel').classList.add('hidden');$('hostSetupFields').classList.remove('hidden')}
+async function hostRevealRound(){if(!liveRoom||!liveRoom.roundOpen||liveRoom.revealed)return;liveRoom.revealed=true;liveRoom.roundOpen=false;if(liveRoundTimer)clearInterval(liveRoundTimer);const q=liveRoom.items[liveRoom.index],board=Object.values(liveRoom.players).map(p=>({profileId:p.profileId,name:p.name,score:p.score||0,last:p.last||null})).sort((a,b)=>b.score-a.score);const sentReveal=await hostBroadcast('reveal',{index:liveRoom.index,roundToken:liveRoom.roundToken,defenderSpots:q.defenderSpots||[],scoreboard:board});if(!sentReveal)alert('Reveal could not be sent to players. They will move on when the next snap is released.');$('hostRevealBtn').disabled=true;$('hostNext').disabled=false;$('hostNext').textContent=liveRoom.index>=liveRoom.items.length-1?'Finish Game':'Release Next Snap';renderHostLive()}
+$('hostRevealBtn').onclick=()=>hostRevealRound();$('endLiveGame').onclick=async()=>{if(liveRoom){const sentFinal=await hostBroadcast('game-over',{scoreboard:Object.values(liveRoom.players).map(p=>({profileId:p.profileId,name:p.name,score:p.score||0}))});if(!sentFinal){alert('Final scoreboard could not be sent to players. Check the connection and press End Game again.');return}try{await sb.from('game_sessions').update({status:'closed',ended_at:new Date().toISOString()}).eq('id',liveRoom.sessionId).eq('organization_id',liveRoom.organizationId)}catch(e){}}await cleanupLiveChannel();liveRoom=null;$('hostRoomPanel').classList.add('hidden');$('hostSetupFields').classList.remove('hidden')}
 
-function subscribePlayerRoom(code,sessionId){return new Promise((resolve,reject)=>{liveRealtimeChannel=sb.channel(liveTopic(code,sessionId),{config:{broadcast:{self:false},presence:{key:`player-${livePlayer.profileId}`}}});liveRealtimeChannel.on('broadcast',{event:'start-snap'},({payload})=>{if(payload?.room===livePlayer.room&&payload.organizationId===livePlayer.organizationId&&payload.sessionId===livePlayer.sessionId)startLivePlayerSnap(payload)}).on('broadcast',{event:'reveal'},({payload})=>{if(payload?.room===livePlayer.room&&payload.organizationId===livePlayer.organizationId&&payload.sessionId===livePlayer.sessionId)revealLivePlayerSnap(payload)}).on('broadcast',{event:'game-over'},({payload})=>{if(payload?.room===livePlayer.room&&payload.organizationId===livePlayer.organizationId&&payload.sessionId===livePlayer.sessionId)showLivePlayerFinal(payload.scoreboard||[])}).subscribe(async(status,err)=>{if(status==='SUBSCRIBED'){$('joinRealtimeDot').classList.add('good');$('joinRealtimeText').textContent='Connected to live room';await liveRealtimeChannel.track({role:'player',room:code,organizationId:livePlayer.organizationId,sessionId,profileId:livePlayer.profileId,name:livePlayer.name,online_at:new Date().toISOString()});await liveRealtimeChannel.send({type:'broadcast',event:'player-ready',payload:{room:code,organizationId:livePlayer.organizationId,sessionId,profileId:livePlayer.profileId,name:livePlayer.name}});resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){reject(err||new Error(status))}})})}
+// Host events (start-snap/reveal/game-over) travel as authorized rows in
+// public.live_room_events, never as self-asserted broadcasts: RLS + trigger
+// bind inserts to the session host (or Pigskin admin), and players only
+// read rows for a session they joined. The broadcast helper defined above
+// is replaced here so existing call sites send DB events; the original
+// definition and the dead answer-broadcast helper stay untouched only so
+// this patch stacks with live-room-participants.patch in either order --
+// delete both originals in a cleanup commit once both patches have landed.
+// No broadcast listener for host events remains below, so a fake broadcast
+// on the public channel is ignored. The host never subscribes to
+// live_room_events, preserving the old broadcast self:false behavior.
+let liveSeenHostEventIds=new Set(),liveHostEventQueue=[],liveHostEventsReady=false,livePlayerRoundIndex=-1,livePlayerGameOverShown=false,livePlayerRevealedToken=null;
+hostBroadcast=async function(event,payload={}){
+  if(!liveRoom||!currentUser)return false;
+  const row={session_id:liveRoom.sessionId,organization_id:liveRoom.organizationId,app:'def',event_type:event,round_token:payload.roundToken||null,round_index:Number.isInteger(payload.index)?payload.index:null,host_user_id:currentUser.id,payload:{room:liveRoom.code,organizationId:liveRoom.organizationId,sessionId:liveRoom.sessionId,...payload}};
+  for(let attempt=1;attempt<=3;attempt++){
+    const {error}=await sb.from('live_room_events').insert(row);
+    if(!error)return true;
+    // Unique session+event+round: a retry after a lost response, or End
+    // Game after Finish Game, already landed -- that is success.
+    if(error.code==='23505')return true;
+    console.warn('Live host event could not be sent:',event,error);
+    if(attempt<3)await new Promise(r=>setTimeout(r,300*attempt));
+  }
+  return false;
+};
+playerBroadcastAnswer=async function(){};
+function handleLiveHostEvent(row){
+  if(!row||!livePlayer||row.session_id!==livePlayer.sessionId||row.organization_id!==livePlayer.organizationId||row.app!=='def')return;
+  if(row.id){if(liveSeenHostEventIds.has(row.id))return;liveSeenHostEventIds.add(row.id)}
+  const msg=row.payload||{};
+  if(msg.room!==livePlayer.room||msg.organizationId!==livePlayer.organizationId||msg.sessionId!==livePlayer.sessionId)return;
+  if(row.event_type==='game-over'){
+    if(livePlayerGameOverShown)return;livePlayerGameOverShown=true;
+    showLivePlayerFinal(Array.isArray(msg.scoreboard)?msg.scoreboard:[]);return;
+  }
+  const index=Number.isInteger(row.round_index)?row.round_index:msg.index;
+  if(!Number.isInteger(index)||index<livePlayerRoundIndex)return;
+  if(row.event_type==='start-snap'){
+    if(livePlayerState&&livePlayerState.roundToken===msg.roundToken)return;
+    livePlayerRoundIndex=Math.max(livePlayerRoundIndex,index);
+    // Never start (and auto-lock/save) a snap whose window already ended,
+    // e.g. a late joiner replaying history; the reveal board follows.
+    if(!(Number(msg.endsAt)>Date.now()))return;
+    startLivePlayerSnap(msg);return;
+  }
+  if(row.event_type==='reveal'){
+    if(msg.roundToken&&msg.roundToken===livePlayerRevealedToken)return;
+    livePlayerRevealedToken=msg.roundToken||livePlayerRevealedToken;
+    if(livePlayerState&&msg.roundToken===livePlayerState.roundToken){livePlayerRoundIndex=Math.max(livePlayerRoundIndex,index);revealLivePlayerSnap(msg);return}
+    // Missed the snap itself (late join/reconnect): show the round board.
+    livePlayerRoundIndex=Math.max(livePlayerRoundIndex,index);
+    showLivePlayerBoard(Array.isArray(msg.scoreboard)?msg.scoreboard:[]);
+  }
+}
+async function reloadLiveHostEvents(){
+  if(!livePlayer)return false;
+  liveHostEventsReady=false;
+  let rows=null;
+  try{
+    const {data,error}=await sb.from('live_room_events').select('id,session_id,organization_id,app,event_type,round_token,round_index,payload,created_at').eq('session_id',livePlayer.sessionId).order('created_at',{ascending:true});
+    if(error)throw error;rows=data||[];
+  }catch(e){console.warn('Live host events could not load:',e)}
+  if(rows){
+    // Replay only the current state, never blind history: game-over, else
+    // the latest snap's reveal, else the latest snap if still in window.
+    const valid=rows.filter(r=>r&&r.session_id===livePlayer.sessionId&&r.organization_id===livePlayer.organizationId&&r.app==='def');
+    valid.forEach(r=>{if(r.id)liveSeenHostEventIds.add(r.id)});
+    const gameOver=[...valid].reverse().find(r=>r.event_type==='game-over');
+    const starts=valid.filter(r=>r.event_type==='start-snap');
+    const latestStart=starts.length?starts[starts.length-1]:null;
+    const reveal=latestStart?valid.find(r=>r.event_type==='reveal'&&r.round_token===latestStart.round_token):null;
+    if(gameOver)handleLiveHostEvent({...gameOver,id:null});
+    else if(reveal)handleLiveHostEvent({...reveal,id:null});
+    else if(latestStart)handleLiveHostEvent({...latestStart,id:null});
+  }
+  liveHostEventsReady=true;
+  const queued=liveHostEventQueue;liveHostEventQueue=[];
+  queued.sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''))).forEach(handleLiveHostEvent);
+  return !!rows;
+}
+function subscribePlayerRoom(code,sessionId){liveSeenHostEventIds=new Set();liveHostEventQueue=[];liveHostEventsReady=false;livePlayerRoundIndex=-1;livePlayerGameOverShown=false;livePlayerRevealedToken=null;livePlayerState=null;return new Promise((resolve,reject)=>{liveRealtimeChannel=sb.channel(liveTopic(code,sessionId),{config:{broadcast:{self:false},presence:{key:`player-${livePlayer.profileId}`}}});liveRealtimeChannel.on('postgres_changes',{event:'INSERT',schema:'public',table:'live_room_events',filter:`session_id=eq.${sessionId}`},({new:row})=>{if(!liveHostEventsReady){liveHostEventQueue.push(row);return}handleLiveHostEvent(row)}).subscribe(async(status,err)=>{if(status==='SUBSCRIBED'){$('joinRealtimeDot').classList.add('good');$('joinRealtimeText').textContent='Connected to live room';await liveRealtimeChannel.track({role:'player',room:code,organizationId:livePlayer.organizationId,sessionId,profileId:livePlayer.profileId,name:livePlayer.name,online_at:new Date().toISOString()});await liveRealtimeChannel.send({type:'broadcast',event:'player-ready',payload:{room:code,organizationId:livePlayer.organizationId,sessionId,profileId:livePlayer.profileId,name:livePlayer.name}});const loaded=await reloadLiveHostEvents();if(!loaded)$('joinRealtimeText').textContent='Connected, but live host events could not load';resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){reject(err||new Error(status))}})})}
 $('joinRoom').onclick=async()=>{
   if(!currentUser){openAccountLogin('join');return}
   const selectedDEF=profileById(selectedJoinDEF);
@@ -4057,7 +4154,7 @@ $('joinRoom').onclick=async()=>{
   await cleanupLiveChannel();
   livePlayer={room,name,profileId:selectedJoinDEF,sessionId:sessionRow.id,organizationId:currentOrganizationId};
   $('joinedRoomCode').textContent=room;$('joinedDEFName').textContent=name;$('joinSetup').classList.add('hidden');$('joinLobby').classList.remove('hidden');
-  await subscribePlayerRoom(room,sessionRow.id);
+  try{await registerLiveParticipant()}catch(e){alert('Live room join could not be verified: '+e.message);livePlayer=null;return}await subscribePlayerRoom(room,sessionRow.id);
   $('joinStatus').innerHTML='<div class="resultBanner good">READY</div><p class="muted">Connected. Waiting for coach to release the first snap.</p>'}
 async function playerBroadcastAnswer(payload){if(liveRealtimeChannel)await liveRealtimeChannel.send({type:'broadcast',event:'answer',payload:{room:livePlayer.room,organizationId:livePlayer.organizationId,sessionId:livePlayer.sessionId,profileId:livePlayer.profileId,name:livePlayer.name,...payload}})}
 function startLivePlayerSnap(msg){
@@ -4163,6 +4260,7 @@ async function lockLivePlayerAnswer(){
   st.elapsed=Math.max(0,Math.min(ANSWER_SECONDS,(Date.now()-st.answerStartsAt)/1000));
   $('liveJoinTimer').textContent='LOCK';
   showDecisionHeading($('liveJoinImage'),st.question,1.5);
+  if(st.question.keyWithheld){await lockLiveKeyWithheld(st);return}
   const count=st.question.defenderCount||placeDefaultCount(st.question.category);
   const score=scoreAlignmentTags(st.placedDots||[],st.question,profileById(livePlayer.profileId)?.position)||scorePlacedDots(st.placedDots||[],st.question.defenderSpots,st.question.tolerance);
   st.placedScore=score;
@@ -4172,7 +4270,7 @@ async function lockLivePlayerAnswer(){
   syncLivePlacementPanel();
   $('liveLockedOverlay').classList.remove('hidden');
   await Promise.all([
-    saveProfileResult({profileId:livePlayer.profileId,questionId:st.question.id,mode:'live',correct:st.correct,time:st.elapsed,points:st.points,roomCode:livePlayer.room,sessionId:livePlayer.sessionId,alignment:score.alignment?score:null})
+    saveProfileResult({profileId:livePlayer.profileId,questionId:st.question.id,mode:'live',correct:st.correct,time:st.elapsed,points:st.points,roomCode:livePlayer.room,sessionId:livePlayer.sessionId,alignment:score.alignment?score:null,picks:{v:1,points:(st.placedDots||[]).map(p=>({x:p.x,y:p.y}))}})
   ]);
 }
 function revealLivePlayerSnap(msg){
@@ -4199,6 +4297,113 @@ function showLivePlayerBoard(board){$('livePlayerGame').classList.add('hidden');
 function showLivePlayerFinal(board){hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');$('livePlayerGame').classList.add('hidden');$('livePlayerScoreboard').classList.remove('hidden');$('livePlayerRoundTitle').textContent='Game Complete';$('livePlayerResult').textContent='Final Scoreboard';$('livePlayerBoard').innerHTML=(board||[]).sort((a,b)=>b.score-a.score).map((p,i)=>`<div class="row"><div class="rank">${i+1}</div><div><strong>${escapeHtml(p.name)}</strong></div><div class="pts">${p.score||0}</div></div>`).join('')}
 window.addEventListener('beforeunload',()=>{try{cleanupLiveChannel()}catch(e){}});
 
+
+
+// ---- Answer-key withholding (Phase 2) ----
+// Players load stripped questions (erased frame + labels/count only, no
+// defenderSpots, no original frame) and live start-snap payloads are
+// stripped by the hostBroadcast wrapper below, so spots + original
+// frame reach a player only through pigskin_reveal_answer after their
+// placement is saved (practice/Learn) or after lock + host reveal
+// (live). Staff/admin keep full rows locally, so their practice/demo/
+// live-as-player flows compute from the local copy exactly as before.
+async function fetchRevealAnswer(q,sessionId=null,roundToken=null){
+  try{
+    const {data,error}=await sb.rpc('pigskin_reveal_answer',{p_app:'def',p_question_id:q.id,p_session_id:sessionId,p_round_token:roundToken});
+    if(error)throw error;
+    return data||null;
+  }catch(e){console.warn('Answer reveal unavailable:',e);return null}
+}
+function localFullQuestion(id){
+  const q=questions.find(x=>String(x.id)===String(id));
+  return q&&!q.keyWithheld&&(q.defenderSpots||[]).length?q:null;
+}
+async function revealedQuestion(q,reveal){
+  const key=reveal?.key||{};
+  const rq={...q,keyWithheld:false,
+    defenderSpots:Array.isArray(key.defenderSpots)?key.defenderSpots:[],
+    spotLabels:Array.isArray(key.spotLabels)&&key.spotLabels.length?key.spotLabels:(q.spotLabels||[]),
+    imagePath:key.imagePath||null,originalImage:''};
+  if(key.imageUrl&&isHttpUrl(key.imageUrl))rq.image=key.imageUrl;
+  await hydrateQuestionImages([rq]);
+  if(rq.imagePath&&rq.image)rq.originalImage=rq.image;
+  return rq;
+}
+async function finishSnapKeyWithheld(q,learn,answerElapsed){
+  $('pickStatus').textContent='Checking your placement…';
+  const saved=await saveProfileResult({profileId:selectedPracticeDEF,questionId:q.id,mode:learn?'learn':'practice',correct:0,time:answerElapsed,points:0,gameScore:game.score,alignment:null,picks:{v:1,points:(game.placedDots||[]).map(p=>({x:p.x,y:p.y}))}});
+  const reveal=saved?await fetchRevealAnswer(q):null;
+  const rq=reveal?await revealedQuestion(q,reveal):q;
+  const score=reveal
+    ?(scoreAlignmentTags(game.placedDots||[],rq,(profileById(selectedPracticeDEF)||sessionDEF())?.position)||scorePlacedDots(game.placedDots||[],rq.defenderSpots,rq.tolerance))
+    :{correct:0,total:q.defenderCount||0,matches:(game.placedDots||[]).map(p=>({placed:p,truth:null,truthIndex:-1}))};
+  const correctFrac=reveal&&reveal.correct_count!=null?Number(reveal.correct_count)||0:(score.total?score.correct/score.total:0);
+  const points=reveal&&reveal.points!=null?Number(reveal.points)||0:Math.round(1000*correctFrac);
+  game.both+=correctFrac;
+  if(score.correct===score.total&&score.total>0){game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak)}
+  else game.streak=0;
+  const result=!saved?'Result could not save':score.alignment?`${score.correct} of ${score.total} right · ${alignmentResultText(score)}`:(score.correct===score.total?`${score.correct} of ${score.total} right`:`${score.correct} of ${score.total} right — ${score.total-score.correct} missed`);
+  game.score+=points;game.lastPoints=points;game.lastResult=result;game.lastTime=answerElapsed;
+  game.lastQuestion=rq;game.lastScore=score;game.resultsShowErased=false;
+  renderRevealFrame($('gameImageWrap'),rq,score,false);
+  syncPlacementPanel();
+  $('pickStatus').textContent=result;
+  $('timer').textContent=answerElapsed.toFixed(2)+'s';
+  renderLive();
+  setTimeout(showScore,1250);
+}
+async function lockLiveKeyWithheld(st){
+  const full=localFullQuestion(st.question.id);
+  const count=st.question.defenderCount||placeDefaultCount(st.question.category);
+  if(full){
+    const score=scoreAlignmentTags(st.placedDots||[],full,profileById(livePlayer.profileId)?.position)||scorePlacedDots(st.placedDots||[],full.defenderSpots,full.tolerance);
+    st.placedScore=score;
+    st.correct=score.total?score.correct/score.total:0;
+    st.points=Math.round(1000*st.correct);
+  }else{st.placedScore=null;st.correct=0;st.points=0}
+  $('liveLockedTime').textContent=`Locked · ${(st.placedDots||[]).length} of ${count} dots · ${st.elapsed.toFixed(2)}s`;
+  syncLivePlacementPanel();
+  $('liveLockedOverlay').classList.remove('hidden');
+  await saveProfileResult({profileId:livePlayer.profileId,questionId:st.question.id,mode:'live',correct:st.correct,time:st.elapsed,points:st.points,roomCode:livePlayer.room,sessionId:livePlayer.sessionId,alignment:st.placedScore?.alignment?st.placedScore:null,picks:{v:1,points:(st.placedDots||[]).map(p=>({x:p.x,y:p.y}))}});
+}
+function stripAnswerKeyPayload(payload){
+  const p={...(payload||{})};
+  delete p.targets;delete p.correctAnswer;delete p.defenderSpots;delete p.originalImage;delete p.meta;
+  if(p.question&&typeof p.question==='object'){
+    const q={...p.question};
+    if(Array.isArray(q.targets)&&!q.targetCount)q.targetCount=q.targets.length;
+    delete q.targets;delete q.correctAnswer;delete q.defenderSpots;delete q.originalImage;delete q.meta;
+    q.keyWithheld=true;
+    p.question=q;
+  }
+  return p;
+}
+const hostBroadcastBeforeKeyStrip=hostBroadcast;
+hostBroadcast=async function(event,payload={}){
+  return hostBroadcastBeforeKeyStrip(event,stripAnswerKeyPayload(payload));
+};
+revealLivePlayerSnap=async function(msg){
+  const s=livePlayerState;if(!s||msg.roundToken!==s.roundToken)return;
+  if(livePlayerTimer)clearInterval(livePlayerTimer);
+  hideSnapIntro('liveSnapIntro');hideLookOverlay('liveLookCountdown');
+  let reveal=await fetchRevealAnswer(s.question,livePlayer.sessionId,msg.roundToken);
+  if(!reveal){await new Promise(r=>setTimeout(r,600));reveal=await fetchRevealAnswer(s.question,livePlayer.sessionId,msg.roundToken)}
+  if(reveal&&reveal.correct_count!=null){s.correct=Number(reveal.correct_count)||0;s.points=Number(reveal.points)||0}
+  const full=localFullQuestion(s.question.id);
+  const rq=reveal?await revealedQuestion(s.question,reveal):(full||s.question);
+  const score=s.placedScore||scoreAlignmentTags(s.placedDots||[],rq,profileById(livePlayer.profileId)?.position)||scorePlacedDots(s.placedDots||[],rq.defenderSpots||[],s.question.tolerance);
+  s.revealShowErased=false;
+  renderRevealFrame($('liveJoinImage'),rq,score,false);
+  const txt=score.alignment?`${score.correct} OF ${score.total} RIGHT · ${alignmentResultText(score)}`:`${score.correct} OF ${score.total} RIGHT`;
+  $('liveRevealOverlay').innerHTML=`<strong>${txt}</strong><span>+${s.points}</span><button class="btn" id="liveRevealToggle" type="button">Show erased frame</button>`;
+  $('liveRevealOverlay').classList.remove('hidden');
+  $('liveRevealToggle').onclick=()=>{
+    s.revealShowErased=!s.revealShowErased;
+    renderRevealFrame($('liveJoinImage'),rq,score,s.revealShowErased,true);
+    $('liveRevealToggle').textContent=s.revealShowErased?'Show original — defenders back':'Show erased frame';
+  };
+  setTimeout(()=>showLivePlayerBoard(msg.scoreboard||[]),1200);
+};
 
 renderQuestionList();updateBankCount();renderBoard($('scoreboard'));renderCoachImage();renderProfiles();
 setDefaultBrandLogos();
