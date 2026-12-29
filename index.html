@@ -1820,7 +1820,7 @@ async function loadProfileStatsFromSupabase(){
       x.totalTime+=Number(row.response_time)||0;
       x.points+=Number(row.points)||0;
       if(row.mode==='live')x.liveSnaps++;
-      if(row.mode==='practice')x.practiceSnaps++;
+      if(row.mode==='practice'||row.mode==='learn')x.practiceSnaps++;
     }
     cloudProfileStats=agg;
     renderProfiles();
@@ -1912,7 +1912,7 @@ async function saveProfileResult({profileId,questionId,mode,correct,time,points,
   x.totalTime+=clean.time;
   x.points+=clean.points;
   if(mode==='live')x.liveSnaps++;
-  if(mode==='practice')x.practiceSnaps++;
+  if(mode==='practice'||mode==='learn')x.practiceSnaps++;
   renderProfiles();
 
   if(status)status.className='cloudSaveStatus saved';
@@ -3893,7 +3893,7 @@ function finishSnap(){
   result=score.alignment?`${score.correct} of ${score.total} right · ${alignmentResultText(score)}`:(score.correct===score.total?`${score.correct} of ${score.total} right`:`${score.correct} of ${score.total} right — ${score.total-score.correct} missed`);
   game.score+=points;game.lastPoints=points;game.lastResult=result;game.lastTime=answerElapsed;
   game.lastQuestion=q;game.lastScore=score;game.resultsShowErased=false;
-  saveProfileResult({profileId:selectedPracticeDEF,questionId:q.id,mode:'practice',correct:correctFrac,time:answerElapsed,points,gameScore:game.score,alignment:score.alignment?score:null});
+  saveProfileResult({profileId:selectedPracticeDEF,questionId:q.id,mode:learn?'learn':'practice',correct:correctFrac,time:answerElapsed,points,gameScore:game.score,alignment:score.alignment?score:null});
   // Reveal: defenders reappear — results render on the original frame.
   renderRevealFrame(w,q,score,false);
   syncPlacementPanel();
